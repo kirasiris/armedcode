@@ -6,7 +6,7 @@ import { getGlobalData } from "@/helpers/globalData";
 
 async function getBlogs(params) {
 	const res = await fetchurl(
-		`/global/blogs${params}&postType=blog&status=published&category=${process.env.NEXT_PUBLIC_ARMED_CODE_LLC_CATEGORY_ID}`,
+		`/global/blogs${params}&postType=blog&status=published&project=armedcodellc`,
 		"GET",
 		"no-cache",
 	);

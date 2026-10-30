@@ -73,7 +73,7 @@ const ContactIndex = async () => {
 													<p className="fw-bold mb-0">Phone</p>
 													<p className="text-secondary mb-0">682-375-9607</p>
 													<p className="text-secondary">
-														Tuesday-Thursday, 9am-6pm
+														Temporarily closed until further notice
 													</p>
 												</li>
 												<li>
@@ -90,16 +90,8 @@ const ContactIndex = async () => {
 												<h4>Business Hours</h4>
 												<ul className="list-unstyled">
 													<li className="d-flex justify-content-between">
-														<span>Tuesday</span>
-														<span>9:00 AM - 10:00 PM</span>
-													</li>
-													<li className="d-flex justify-content-between">
-														<span>Wednesday</span>
-														<span>9:00 AM - 10:00 PM</span>
-													</li>
-													<li className="d-flex justify-content-between">
-														<span>Thursday</span>
-														<span>9:00 AM - 6:00 PM</span>
+														<span>Temporarily Closed</span>
+														<span>Until Further Notice</span>
 													</li>
 												</ul>
 											</div>
