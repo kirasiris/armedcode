@@ -51,7 +51,7 @@ const Single = ({ company, href, active, onHover, onShowOnMap }) => {
 	return (
 		<li
 			id={`company-${company._id}`}
-			className={`list-group-item py-3 ${active ? "bg-primary-subtle" : ""}`}
+			className={`list-group-item py-3 ${active ? "bg-secondary" : "bg-secondary-subtle"}`}
 			onMouseEnter={() => onHover(company._id)}
 			onMouseLeave={() => onHover(null)}
 			onFocus={() => onHover(company._id)}
@@ -66,7 +66,7 @@ const Single = ({ company, href, active, onHover, onShowOnMap }) => {
 						width={56}
 						height={56}
 						loading="lazy"
-						className="rounded border object-fit-cover flex-shrink-0"
+						className="rounded object-fit-cover flex-shrink-0"
 					/>
 				) : (
 					<div
@@ -88,7 +88,7 @@ const Single = ({ company, href, active, onHover, onShowOnMap }) => {
 						<button
 							type="button"
 							className={`btn btn-sm flex-shrink-0 ${
-								active ? "btn-primary" : "btn-outline-primary"
+								active ? "btn-outline-light" : "btn-light"
 							}`}
 							onClick={() => onShowOnMap(company._id)}
 							disabled={!hasCoordinates}
@@ -103,25 +103,19 @@ const Single = ({ company, href, active, onHover, onShowOnMap }) => {
 							</span>
 						</button>
 					</div>
-
 					{address && (
-						<p className="small text-body-secondary mb-1">
+						<p className="small mb-1">
 							<i className="fa-solid fa-location-dot me-1" aria-hidden="true" />
 							{address}
 						</p>
 					)}
-
 					{company.excerpt && company.excerpt !== "No excerpt" && (
 						<p className="small mb-1 text-truncate">{company.excerpt}</p>
 					)}
-
 					<ul className="list-inline small mb-0">
 						{company.phoneNumber && (
 							<li className="list-inline-item">
-								<a
-									href={`tel:${company.phoneNumber}`}
-									className="link-secondary"
-								>
+								<a href={`tel:${company.phoneNumber}`}>
 									<i className="fa-solid fa-phone me-1" aria-hidden="true" />
 									{company.phoneNumber}
 								</a>
@@ -129,12 +123,7 @@ const Single = ({ company, href, active, onHover, onShowOnMap }) => {
 						)}
 						{website && (
 							<li className="list-inline-item">
-								<a
-									href={website}
-									target="_blank"
-									rel="noreferrer"
-									className="link-secondary"
-								>
+								<a href={website} target="_blank" rel="noreferrer">
 									<i className="fa-solid fa-globe me-1" aria-hidden="true" />
 									Website
 								</a>

@@ -21,6 +21,7 @@ const ServiceEmailForm = ({}) => {
 			email: formData.get("email"),
 			subject: formData.get("subject"),
 			text: formData.get("text"),
+			postType: "service",
 			captcha: formData.get("captcha"),
 		};
 
@@ -31,7 +32,7 @@ const ServiceEmailForm = ({}) => {
 		}
 
 		const res = await fetchurl(
-			`/global/serviceemails`,
+			`/global/contactemails`,
 			"POST",
 			"no-cache",
 			rawFormData,

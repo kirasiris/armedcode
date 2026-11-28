@@ -21,6 +21,7 @@ const ContactEmailForm = ({}) => {
 			email: formData.get("email"),
 			subject: formData.get("subject"),
 			text: formData.get("text"),
+			postType: "contact",
 			captcha: formData.get("captcha"),
 		};
 

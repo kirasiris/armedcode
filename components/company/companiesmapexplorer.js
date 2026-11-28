@@ -41,15 +41,8 @@ const toFeatureCollection = (companies) => {
 	return { type: "FeatureCollection", features };
 };
 
-// const defaultHref = (company) =>
-// 	`/company/${encodeURIComponent(company._id ?? company.id ?? "")}/${encodeURIComponent(
-// 		company.slug ?? "",
-// 	)}`;
-
-const defaultHref = (company) => {
-	console.log("company xD", company?._id, company?.slug);
-	return `/company/${company?._id}/${company?.slug}`;
-};
+const defaultHref = ({ company = {} }) =>
+	`/company/${company?._id}/${company.slug}`;
 
 // The API answers an empty result set with this "fail" instead of an empty array.
 const isEmptyResult = (res) =>
@@ -248,29 +241,29 @@ const CompaniesMapExplorer = ({
 			</section>
 
 			<section
-				className={`col-lg-5 h-100 flex-column border-start bg-body ${
+				className={`col-lg-5 h-100 flex-column border-start ${
 					mobileView === "list" ? "d-flex" : "d-none"
 				} d-lg-flex`}
 				aria-label="Company results"
 			>
-				<div className="border-bottom p-3 bg-body-tertiary">
+				<div className="border-bottom p-3 bg-black text-bg-dark">
 					<form onSubmit={handleSearchSubmit} role="search">
 						<label htmlFor="keyword" className="visually-hidden">
 							Search companies
 						</label>
 						<div className="input-group">
-							<span className="input-group-text bg-body" aria-hidden="true">
+							<span className="input-group-text" aria-hidden="true">
 								{searching ? (
 									<span className="spinner-border spinner-border-sm text-primary" />
 								) : (
-									<i className="fa-solid fa-magnifying-glass text-body-secondary" />
+									<i className="fa-solid fa-magnifying-glass" />
 								)}
 							</span>
 							<input
 								id="keyword"
 								name="keyword"
 								type="search"
-								className="form-control"
+								className="form-control text-bg-dark"
 								placeholder="Search companies by name, city, tag..."
 								value={keyword}
 								onChange={(event) => setKeyword(event.target.value)}
@@ -279,7 +272,7 @@ const CompaniesMapExplorer = ({
 							{keyword && (
 								<button
 									type="button"
-									className="btn btn-outline-secondary"
+									className="btn btn-light"
 									onClick={() => {
 										setKeyword("");
 										setDebouncedKeyword("");
@@ -296,7 +289,7 @@ const CompaniesMapExplorer = ({
 							{countLabel}
 							{listKeyword ? ` for "${listKeyword}"` : ""}
 						</span>
-						<span className="text-body-secondary">
+						<span>
 							<i className="fa-solid fa-location-dot me-1" aria-hidden="true" />
 							{featureCollection.features.length} on map
 						</span>
@@ -305,7 +298,7 @@ const CompaniesMapExplorer = ({
 
 				<div
 					ref={listRef}
-					className="flex-grow-1 overflow-auto"
+					className="flex-grow-1 overflow-auto bg-dark text-bg-dark"
 					aria-busy={isPending}
 				>
 					{companies.length > 0 && (
@@ -314,7 +307,7 @@ const CompaniesMapExplorer = ({
 								<Single
 									key={company._id}
 									company={company}
-									href={getHref(company)}
+									href={getHref({ company })}
 									active={activeId === company._id}
 									onHover={setHoveredId}
 									onShowOnMap={handleShowOnMap}
@@ -366,9 +359,7 @@ const CompaniesMapExplorer = ({
 							</div>
 						)}
 						{!isPending && !error && !hasMore && companies.length > 0 && (
-							<small className="text-body-secondary">
-								No more companies to load.
-							</small>
+							<small>No more companies to load.</small>
 						)}
 					</div>
 				</div>

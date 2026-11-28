@@ -95,7 +95,7 @@ const Map = ({
 
 	const [mapReady, setMapReady] = useState(false);
 	const [unsupported, setUnsupported] = useState(false);
-	const [mapStyle, setMapStyle] = useState(MAP_STYLES[0].value);
+	const [mapStyle, setMapStyle] = useState(MAP_STYLES[3].value);
 	const appliedStyleRef = useRef(mapStyle);
 
 	// The map's event handlers are bound once, so they read the latest props via refs.
