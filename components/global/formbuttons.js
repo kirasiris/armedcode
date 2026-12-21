@@ -1,8 +1,13 @@
 "use client";
 import { useFormStatus } from "react-dom";
 
-const FormButtons = ({ classList = "float-start" }) => {
-	const { pending } = useFormStatus();
+const FormButtons = ({ classList = "float-start", pending: pendingProp }) => {
+	const formStatus = useFormStatus();
+	const pending = pendingProp ?? formStatus.pending;
+
+	const resetForm = (e) => {
+		e.target.closest("form").reset();
+	};
 
 	return (
 		<>
@@ -14,7 +19,11 @@ const FormButtons = ({ classList = "float-start" }) => {
 			>
 				{pending ? "Processing..." : "Submit"}
 			</button>
-			<button type="reset" className="btn btn-light btn-sm float-end">
+			<button
+				type="reset"
+				className="btn btn-light btn-sm float-end"
+				onClick={resetForm}
+			>
 				Reset
 			</button>
 		</>
