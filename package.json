@@ -41,7 +41,7 @@
     "befree-utilities": "^1.0.4",
     "bootstrap": "^5.3.9",
     "depcheck": "^1.4.7",
-    "he": "^2.0.0",
+    "he": "^1.2.0",
     "mapbox-gl": "^3.37.1",
     "next": "^16.5.3",
     "next-client-cookies": "^2.1.3",
