@@ -4,8 +4,32 @@ import Link from "next/link";
 import "@/src/css/admin.css";
 import DashboardMenu from "@/components/dashboard/dashboardmenu";
 import Loading from "@/app/blog/loading";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Dashboard`,
+		description: "Manage business",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: "",
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/dashboard`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
+}
 
 export default async function AdminLayout({ children }) {
 	const { auth, settings } = await getGlobalData();
@@ -16,25 +40,6 @@ export default async function AdminLayout({ children }) {
 
 	return (
 		<Suspense fallback={<Loading />}>
-			<Head
-				title={`${settings?.data?.title} - Dashboard`}
-				description={"Manage business"}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage=""
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/dashboard`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			<div className="text-bg-secondary border-bottom border-1 border-light p-3 d-flex align-items-center gap-3">
 				{/* Mobile menu button - visible on smaller screens */}
 				<button

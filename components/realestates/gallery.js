@@ -4,13 +4,15 @@ import Image from "next/image";
 
 const Gallery = ({ objects = [] }) => {
 	const images = objects.map((item) => item.location.secure_location);
-	const [selectedImage, setSelectedImage] = useState(images[0]);
 	const [lightboxOpen, setLightboxOpen] = useState(false);
 	const [currentIndex, setCurrentIndex] = useState(0);
 
+	// The shown image is whatever the index points at, so there is no second
+	// piece of state to keep in step with it
+	const selectedImage = images[currentIndex] || images[0];
+
 	// Handlers
 	const handleThumbnailClick = (img, index) => {
-		setSelectedImage(img);
 		setCurrentIndex(index);
 	};
 
@@ -40,11 +42,6 @@ const Gallery = ({ objects = [] }) => {
 		window.addEventListener("keydown", handleKey);
 		return () => window.removeEventListener("keydown", handleKey);
 	}, [lightboxOpen, showNext, showPrev]);
-
-	// Update main image when index changes
-	useEffect(() => {
-		if (images[currentIndex]) setSelectedImage(images[currentIndex]);
-	}, [currentIndex, images]);
 
 	return (
 		<>

@@ -3,7 +3,7 @@ import List from "@/components/realestates/list";
 import ErrorPage from "@/layout/errorpage";
 import Globalcontent from "@/layout/content";
 import Header from "@/layout/header";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 import SearchBar from "@/layout/realestate/searchbar";
 
@@ -14,6 +14,56 @@ async function getRealEstates(params) {
 		"no-cache",
 	);
 	return res;
+}
+
+export async function generateMetadata({ searchParams }) {
+	const awtdSearchParams = await searchParams;
+	const keyword = awtdSearchParams.keyword;
+	const page = awtdSearchParams.page || 1;
+	const limit = awtdSearchParams.limit || 10;
+	const sort = awtdSearchParams.sort || "-createdAt";
+	const keywordQuery =
+		keyword !== "" && keyword !== undefined ? `&keyword=${keyword}` : "";
+	const businessTypeQuery =
+		awtdSearchParams.businessType !== `` &&
+		awtdSearchParams.businessType !== undefined
+			? `&businessType=${awtdSearchParams.businessType}`
+			: "";
+	const typeQuery =
+		awtdSearchParams.type !== `` && awtdSearchParams.type !== undefined
+			? `&type=${awtdSearchParams.type}`
+			: "";
+	const bedroomsQuery =
+		awtdSearchParams.bedrooms !== `` && awtdSearchParams.bedrooms !== undefined
+			? `&bedrooms=${awtdSearchParams.bedrooms}`
+			: "";
+	const bathroomsQuery =
+		awtdSearchParams.bathrooms !== `` &&
+		awtdSearchParams.bathrooms !== undefined
+			? `&bathrooms=${awtdSearchParams.bathrooms}`
+			: "";
+	const decrypt = awtdSearchParams.decrypt === "true" ? "&decrypt=true" : "";
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Search results of ${awtdSearchParams.keyword}`,
+		description: "Search results...",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/realestate/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}${businessTypeQuery}${typeQuery}${bedroomsQuery}${bathroomsQuery}${decrypt}`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const RealEstateSearchIndex = async ({ params, searchParams }) => {
@@ -54,25 +104,6 @@ const RealEstateSearchIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Search results of ${awtdSearchParams.keyword}`}
-				description={"Search results..."}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/realestate/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}${businessTypeQuery}${typeQuery}${bedroomsQuery}${bathroomsQuery}${decrypt}`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<>
 					<Header

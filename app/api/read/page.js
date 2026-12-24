@@ -2,13 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCookies } from "next-client-cookies";
-import { checkEmptyObject } from "befree-utilities";
 import { toast } from "react-toastify";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { BlocksSkeleton } from "@/components/global/skeletons";
 import List from "@/components/api/list";
 import JsonResponses from "@/components/global/jsonresponses";
-import { fetchurl } from "@/helpers/fetchurl";
+import { isFailure, safeFetch } from "@/helpers/actionhelpers";
+import { actionMessage } from "@/components/global/actionfeedback";
 import Header from "@/layout/api/header";
 import TabMenu from "@/layout/api/tabmenu";
 import ParseHtml from "@/layout/parseHtml";
@@ -20,10 +19,11 @@ const ApiReadSingle = () => {
 	const cookies = useCookies();
 	const apitoken = cookies.get("armed_code_sk");
 
+	const weaponId = searchParams.get("_id");
+
 	const [auth, setAuth] = useState({});
 	const [weapon, setWeapon] = useState({});
 	const [weapons, setWeapons] = useState([]);
-	const [loadingAuth, setLoadingAuth] = useState(true);
 	const [loading, setLoading] = useState(true);
 	const [loadingWeapons, setLoadingWeapons] = useState(true);
 
@@ -31,25 +31,23 @@ const ApiReadSingle = () => {
 	useEffect(() => {
 		const abortController = new AbortController();
 		const fetchAuthenticatedUser = async () => {
-			try {
-				const res = await fetchurl(
-					`/auth/me`,
-					"GET",
-					"default",
-					{},
-					abortController.signal,
-					false,
-					false
-				);
-				if (res?.data) {
-					setAuth(res.data);
-					setLoadingAuth(false);
-				} else {
-					throw new Error("Authentication failed");
-				}
-			} catch (err) {
-				toast.error("Failed to authenticate user");
+			const res = await safeFetch(
+				`/auth/me`,
+				"GET",
+				"default",
+				{},
+				abortController.signal,
+				false,
+				false,
+			);
+			if (abortController.signal.aborted) return;
+			if (isFailure(res) || !res?.data) {
+				setLoading(false);
+				setLoadingWeapons(false);
+				toast.error(actionMessage(res, "Failed to authenticate user"));
+				return;
 			}
+			setAuth(res.data);
 		};
 		fetchAuthenticatedUser();
 		return () => abortController.abort();
@@ -57,72 +55,65 @@ const ApiReadSingle = () => {
 
 	// Fetch all weapons
 	useEffect(() => {
-		if (!auth?._id || loadingAuth) return;
+		if (!auth?._id) return;
 
 		const abortController = new AbortController();
 		const fetchWeapons = async () => {
-			try {
-				const res = await fetchurl(
-					`/protected/weapons?user=${auth._id}&page=1&limit=5&sort=-createdAt&status=published&decrypt=true`,
-					"GET",
-					"default",
-					{},
-					abortController.signal,
-					false,
-					false
-				);
-				if (res?.data) {
-					if (checkEmptyObject(searchParams)) setWeapon(res.data[0]);
-					setWeapons(res.data);
-					toast.success("Weapons loaded successfully");
-				} else {
-					throw new Error("No weapon data returned");
-				}
-			} catch (err) {
-				toast.error("Failed to fetch weapons");
-			} finally {
-				setLoading(false);
-				setLoadingWeapons(false);
+			const res = await safeFetch(
+				`/protected/weapons?user=${auth._id}&page=1&limit=5&sort=-createdAt&status=published&decrypt=true`,
+				"GET",
+				"default",
+				{},
+				abortController.signal,
+				false,
+				false,
+			);
+			if (abortController.signal.aborted) return;
+			if (isFailure(res) || !res?.data) {
+				toast.error(actionMessage(res, "Failed to fetch weapons"));
+			} else {
+				if (!weaponId) setWeapon(res.data[0] || {});
+				setWeapons(res.data);
 			}
+			setLoadingWeapons(false);
+			if (!weaponId) setLoading(false);
 		};
 
 		fetchWeapons();
 		return () => abortController.abort();
-	}, []);
+		// weaponId is only read to pick a default; a new id refetches the record below
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [auth?._id]);
 
 	// Fetch single weapon
 	useEffect(() => {
-		if (checkEmptyObject(searchParams)) return;
+		if (!weaponId) return;
 
 		const abortController = new AbortController();
 		const fetchWeapon = async () => {
 			setLoading(true);
-			try {
-				const res = await fetchurl(
-					`/protected/weapons/${searchParams._id}`,
-					"GET",
-					"default",
-					{},
-					abortController.signal,
-					false,
-					false
-				);
-				if (res?.data) {
-					setWeapon(res.data);
-					toast.success("Weapon loaded successfully");
-				} else {
-					router.push(`/api/read`, { scroll: false });
-				}
-			} catch (err) {
-				toast.error("Failed to fetch weapon");
-			} finally {
-				setLoading(false);
+			const res = await safeFetch(
+				`/protected/weapons/${weaponId}`,
+				"GET",
+				"default",
+				{},
+				abortController.signal,
+				false,
+				false,
+			);
+			if (abortController.signal.aborted) return;
+			if (isFailure(res) || !res?.data) {
+				toast.error(actionMessage(res, "Failed to fetch weapon"));
+				router.push(`/api/read`, { scroll: false });
+			} else {
+				setWeapon(res.data);
 			}
+			setLoading(false);
 		};
 
 		fetchWeapon();
 		return () => abortController.abort();
-	}, [searchParams._id]);
+	}, [weaponId, router]);
 
 	const memoizedWeapons = useMemo(() => weapons, [weapons]);
 
@@ -144,18 +135,21 @@ const ApiReadSingle = () => {
 								<div className="bg-dark p-4 mb-3 rounded">
 									<p>Your Weapons Collection</p>
 									{loadingWeapons ? (
-										<Skeleton count={5} height={30} className="mb-2" />
-									) : (
-										<List
-											objects={memoizedWeapons}
-											params={params}
-											searchParams={searchParams}
-											router={router}
+										<BlocksSkeleton
+											count={5}
+											height={30}
+											label="your weapons"
 										/>
+									) : (
+										<List objects={memoizedWeapons} />
 									)}
 								</div>
 								{loading ? (
-									<Skeleton count={8} height={20} className="mb-2" />
+									<BlocksSkeleton
+										count={8}
+										height={20}
+										label="the weapon details"
+									/>
 								) : (
 									<div className="bg-dark p-4 mb-3 rounded">
 										<p>Selected Weapon Details</p>
@@ -242,7 +236,7 @@ const ApiReadSingle = () => {
 										<JsonResponses
 											text={`fetch('${
 												process.env.NEXT_PUBLIC_API_URL
-											}/protected/weapons/${searchParams._id}', {
+											}/protected/weapons/${weaponId || weapon?._id || ":id"}', {
   method: "GET",
   headers: {
     'armed_code_sk': ${apitoken || "12345abcdef67890"},

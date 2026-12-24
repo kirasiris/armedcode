@@ -1,59 +1,91 @@
 "use client";
-import { useState } from "react";
+import { useId } from "react";
 import Modal from "react-bootstrap/Modal";
+import { useConfirmAction } from "@/components/global/actionfeedback";
 
-const DeleteAllModal = ({ action = () => {} }) => {
-	const [confirmDeleteAllModal, setConfirmDeleteAllModal] = useState(false);
+const DeleteAllModal = ({
+	action = () => {},
+	classList = "btn-danger",
+	text = "Delete all permanently",
+	message = "You are about to delete everything from this collection!",
+	disabled = false,
+	onDeleted = () => {},
+}) => {
+	const titleId = useId();
 
-	const deleteObject = async (e) => {
-		e.preventDefault();
-		await action()
-			.then(() => {
-				setConfirmDeleteAllModal(true);
-			})
-			.catch((err) => {
-				console.error(err);
-			});
-	};
+	const { show, pending, error, bodyRef, open, close, confirm, handleExited } =
+		useConfirmAction({
+			action: () => action(),
+			failText: "Could not delete everything. Please try again.",
+			onDone: onDeleted,
+		});
 
 	return (
 		<>
 			<button
-				className="btn btn-danger btn-sm"
+				className={`btn ${classList} btn-sm`}
 				type="button"
-				onClick={() => setConfirmDeleteAllModal(!confirmDeleteAllModal)}
+				onClick={open}
+				disabled={disabled}
 			>
-				{/* <i className={`fas fa-trash-alt mr-1`} aria-hidden /> */}
-				Delete all permanently
+				{text}
 			</button>
 			<Modal
-				show={confirmDeleteAllModal}
-				onHide={() => setConfirmDeleteAllModal(!confirmDeleteAllModal)}
-				backdrop={true}
+				show={show}
+				onHide={close}
+				onExited={handleExited}
+				backdrop={pending ? "static" : true}
+				keyboard={!pending}
 				animation={true}
 				size={`sm`}
+				aria-labelledby={titleId}
 			>
 				<Modal.Header closeButton>
-					<Modal.Title>Are you sure about this?</Modal.Title>
+					<div className="modal-title h4" id={titleId}>
+						Are you sure about this?
+					</div>
 				</Modal.Header>
-				<Modal.Body>
-					You are about to delete everything from this collection!
-				</Modal.Body>
-				<Modal.Footer>
+				<div className="modal-body" ref={bodyRef}>
+					{message}
+					{error && (
+						<div
+							className="alert alert-danger py-2 px-3 mt-3 mb-0 small"
+							role="alert"
+						>
+							{error}
+						</div>
+					)}
+				</div>
+				<div className="modal-footer">
 					<button
+						type="button"
 						className="btn btn-secondary btn-sm"
-						onClick={() => setConfirmDeleteAllModal(!confirmDeleteAllModal)}
+						onClick={close}
+						disabled={pending}
 					>
 						Close
 					</button>
 					<button
 						className="btn btn-primary btn-sm"
 						type="submit"
-						onClick={deleteObject}
+						onClick={confirm}
+						disabled={pending}
 					>
-						Submit
+						{pending ? (
+							<>
+								<span
+									className="spinner-border spinner-border-sm me-1"
+									aria-hidden="true"
+								/>
+								Deleting...
+							</>
+						) : error ? (
+							"Try again"
+						) : (
+							"Submit"
+						)}
 					</button>
-				</Modal.Footer>
+				</div>
 			</Modal>
 		</>
 	);

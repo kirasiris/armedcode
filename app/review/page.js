@@ -1,7 +1,7 @@
 import { fetchurl, getAuthTokenOnServer } from "@/helpers/fetchurl";
 import List from "@/components/review/list";
 import ErrorPage from "@/layout/errorpage";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 
 async function getReviews(params) {
@@ -11,6 +11,30 @@ async function getReviews(params) {
 		"no-cache",
 	);
 	return res;
+}
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Reviews`,
+		description: "Check my customer reviews",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/review`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const ReviewIndex = async ({ params, searchParams }) => {
@@ -35,25 +59,6 @@ const ReviewIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Reviews`}
-				description="Check my customer reviews"
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/review`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<List
 					auth={auth}

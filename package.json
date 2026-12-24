@@ -36,6 +36,7 @@
   "homepage": "https://github.com/kirasiris/armedcode#readme",
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",
+    "@stripe/react-stripe-js": "^8.0.1",
     "@stripe/stripe-js": "^10.5.1",
     "base-64": "^1.0.0",
     "befree-utilities": "^1.0.4",
@@ -49,7 +50,6 @@
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.3.1",
     "react-dropzone": "^20.2.3",
-    "react-loading-skeleton": "^3.5.0",
     "react-toastify": "^11.2.0",
     "rss": "^1.2.2",
     "showdown": "^2.1.0"

@@ -5,7 +5,7 @@ import Loading from "@/app/realestate/loading";
 import { fetchurl } from "@/helpers/fetchurl";
 import Globalcontent from "@/layout/content";
 import ErrorPage from "@/layout/errorpage";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import JobSingle from "@/components/job/single";
 import RealEstateSingle from "@/components/realestates/single";
 import ProductSingle from "@/components/store/single";
@@ -45,6 +45,32 @@ async function getProducts(params) {
 	return res;
 }
 
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const company = await getCompany(`/${awtdParams.id}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${company.data.title}`,
+		description: company.data.excerpt || company.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: company.data.files.avatar.location.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: company.data.type,
+		url: `/company/${company.data._id}/${company.data.slug}`,
+		author: company.data.user.name,
+		createdAt: company.data.createdAt,
+		updatedAt: company.data.updatedAt,
+		locales: "",
+		posType: "company",
+	});
+}
+
 const CompanyRead = async ({ params, searchParams }) => {
 	const awtdParams = await params;
 	const awtdSearchParams = await searchParams;
@@ -76,25 +102,6 @@ const CompanyRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${company.data.title}`}
-				description={company.data.excerpt || company.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={company.data.files.avatar.location.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category={company.data.type}
-				url={`/company/${company.data._id}/${company.data.slug}`}
-				author={company.data.user.name}
-				createdAt={company.data.createdAt}
-				updatedAt={company.data.updatedAt}
-				locales=""
-				posType="company"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<CompanyHeader object={company?.data} />

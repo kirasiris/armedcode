@@ -169,7 +169,9 @@ const CompaniesMapExplorer = ({
 	}, [listKeyword]);
 
 	const navigateRef = useRef(navigate);
-	navigateRef.current = navigate;
+	useEffect(() => {
+		navigateRef.current = navigate;
+	});
 
 	useEffect(() => {
 		if (!hasMore || isPending) return;

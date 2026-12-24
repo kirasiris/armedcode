@@ -3,7 +3,7 @@ import List from "@/components/store/list";
 import ErrorPage from "@/layout/errorpage";
 import Globalcontent from "@/layout/content";
 import Header from "@/layout/header";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 import SearchBar from "@/layout/store/searchbar";
 
@@ -14,6 +14,31 @@ async function getProducts(params) {
 		"no-cache",
 	);
 	return res;
+}
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Store`,
+		description:
+			"Discover our curated selection of firearms, accessories, and tactical equipment. Built for reliability, designed for performance.",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/store`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const StoreIndex = async ({ params, searchParams }) => {
@@ -33,25 +58,6 @@ const StoreIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Store`}
-				description="Discover our curated selection of firearms, accessories, and tactical equipment. Built for reliability, designed for performance."
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/store`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<>
 					<Header

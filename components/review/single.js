@@ -41,15 +41,17 @@ const Single = ({ object = {} }) => {
 		setCurrentIndex((prev) => (prev === totalFiles - 1 ? 0 : prev + 1));
 
 	useEffect(() => {
+		if (!modalOpen) return;
 		const handleKey = (e) => {
-			if (!modalOpen) return;
-			if (e.key === "ArrowLeft") prevImage();
-			if (e.key === "ArrowRight") nextImage();
-			if (e.key === "Escape") closeModal();
+			if (e.key === "ArrowLeft")
+				setCurrentIndex((prev) => (prev === 0 ? totalFiles - 1 : prev - 1));
+			if (e.key === "ArrowRight")
+				setCurrentIndex((prev) => (prev === totalFiles - 1 ? 0 : prev + 1));
+			if (e.key === "Escape") setModalOpen(false);
 		};
 		window.addEventListener("keydown", handleKey);
 		return () => window.removeEventListener("keydown", handleKey);
-	}, [modalOpen]);
+	}, [modalOpen, totalFiles]);
 
 	return (
 		<Suspense fallback={<Loading />}>

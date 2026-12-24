@@ -1,6 +1,6 @@
 import { fetchurl } from "@/helpers/fetchurl";
 import ErrorPage from "@/layout/errorpage";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 import CompanyMapExplorer from "@/components/company/companiesmapexplorer";
 
@@ -11,6 +11,30 @@ async function getCompanies(params) {
 		"no-cache",
 	);
 	return res;
+}
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Companies`,
+		description: "Find companies you might be interested on!",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "800",
+		imageHeight: "450",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: "/company",
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const CompanyIndex = async ({ params, searchParams }) => {
@@ -30,25 +54,6 @@ const CompanyIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Companies`}
-				description={"Find companies you might be interested on!"}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth="800"
-				imageHeight="450"
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url="/company"
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<CompanyMapExplorer
 					objects={companies}

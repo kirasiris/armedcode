@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import he from "he";
 
 const ParseHtml = ({
@@ -8,19 +8,15 @@ const ParseHtml = ({
 	styleList = {},
 	parseAs = "div",
 }) => {
-	const [decodedText, setDecodedText] = useState("");
+	// Decoding during render keeps the server and client markup identical; an
+	// effect left the first paint empty and triggered a second render.
+	const decodedText = he.decode(text || "");
 
-	useEffect(() => {
-		setDecodedText(he.decode(text));
-	}, [text]);
-
-	if (typeof window !== undefined) {
-		return React.createElement(parseAs, {
-			dangerouslySetInnerHTML: { __html: decodedText },
-			className: classList || undefined,
-			style: styleList || undefined,
-		});
-	}
+	return React.createElement(parseAs, {
+		dangerouslySetInnerHTML: { __html: decodedText },
+		className: classList || undefined,
+		style: styleList || undefined,
+	});
 };
 
 export default ParseHtml;

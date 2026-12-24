@@ -1,10 +1,34 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import ErrorPage from "@/layout/errorpage";
 import Services from "@/components/services";
 import ServiceEmailForm from "@/forms/services/serviceemailform";
 import { getGlobalData } from "@/helpers/globalData";
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: settings.data.title,
+		description: settings.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "800",
+		imageHeight: "450",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: "/",
+		author: settings.data.author,
+		createdAt: settings.data.createdAt,
+		updatedAt: settings.data.updatedAt,
+		locales: "",
+		posType: "website",
+	});
+}
 
 const Home = async ({ params, searchParams }) => {
 	const awtdParams = await params;
@@ -19,25 +43,6 @@ const Home = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={settings.data.title}
-				description={settings.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth="800"
-				imageHeight="450"
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url="/"
-				author={settings.data.author}
-				createdAt={settings.data.createdAt}
-				updatedAt={settings.data.updatedAt}
-				locales=""
-				posType="website"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<>
 					<header className="bg-dark text-bg-dark py-5">

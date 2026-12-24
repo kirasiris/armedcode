@@ -1,8 +1,10 @@
 import "@/src/css/bootstrap.css";
 import "@/src/css/global.css";
 import "@/src/css/app.css";
+import Script from "next/script";
 import Menu from "@/layout/menu";
 import Footer from "@/layout/footer";
+import AdBlockingRecovery from "@/components/global/adblockingrecovery";
 import { CartProvider } from "@/context/cartcontext";
 import { getGlobalData } from "@/helpers/globalData";
 import { BootstrapClient } from "@/helpers/bootstrapClient";
@@ -25,6 +27,28 @@ const RootLayout = async ({ children }) => {
 					<Footer canonical={process.env.NEXT_PUBLIC_WEBSITE_URL} />
 				</CartProvider>
 				<BootstrapClient />
+				<Script
+					async
+					src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7136941557526274"
+					crossOrigin="anonymous"
+				/>
+				{/* Ad Blocking Recovery */}
+				<Script
+					src="https://fundingchoicesmessages.google.com/i/pub-7136941557526274?ers=1"
+					async
+				/>
+				<AdBlockingRecovery />
+				<Script
+					src="https://kit.fontawesome.com/4cde37f226.js"
+					crossOrigin="anonymous"
+					async
+					defer={true}
+				/>
+				<Script
+					src="https://code.iconify.design/1/1.0.7/iconify.min.js"
+					async
+					defer={true}
+				/>
 			</body>
 		</html>
 	);

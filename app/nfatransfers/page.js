@@ -1,32 +1,37 @@
 import ErrorPage from "@/layout/errorpage";
 import Globalcontent from "@/layout/content";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - NFA Transfers`,
+		description: "Sorry. This page is no longer public",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/nfatransfers`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
+}
 
 const NFATransfersIndex = async ({ params, searchParams }) => {
 	const { settings } = await getGlobalData();
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - NFA Transfers`}
-				description="Sorry. This page is no longer public"
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/nfatransfers`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<section className="bg-black py-5 text-bg-dark">
 					<div className="container">

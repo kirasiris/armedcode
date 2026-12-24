@@ -1,10 +1,31 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { fetchurl } from "@/helpers/fetchurl";
 import JsonResponses from "@/components/global/jsonresponses";
+import FormButtons from "@/components/global/formbuttons";
+import { isFailure, safeFetch } from "@/helpers/actionhelpers";
+import {
+	actionMessage,
+	shakeElement,
+	useIsMounted,
+} from "@/components/global/actionfeedback";
+
+const EMPTY_WEAPON = {
+	manufacturer: ``,
+	title: ``,
+	type: ``,
+	caliber: ``,
+	serialNumber: ``,
+	nfaClassification: ``,
+	text: ``,
+	files: [""],
+};
 
 const CreateForm = ({ apitoken = "" }) => {
+	const isMountedRef = useIsMounted();
+	const submittingRef = useRef(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [error, setError] = useState("");
 	const [rawFormData, setRawFormData] = useState({
 		manufacturer: ``,
 		title: ``,
@@ -16,7 +37,6 @@ const CreateForm = ({ apitoken = "" }) => {
 		files: [""],
 	});
 
-	const [btnText, setBtnText] = useState("Submit");
 	const {
 		manufacturer,
 		title,
@@ -56,46 +76,43 @@ const CreateForm = ({ apitoken = "" }) => {
 
 	const createWeapon = async (e) => {
 		e.preventDefault();
-		setBtnText(`Processing...`);
-		const res = await fetchurl(
+		if (submittingRef.current) return;
+		const form = e.target;
+
+		submittingRef.current = true;
+		setIsSubmitting(true);
+		setError("");
+
+		const res = await safeFetch(
 			`/protected/weapons`,
 			"POST",
 			"no-cache",
 			rawFormData,
 		);
-		if (res.status === "error") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		if (res.status === "fail") {
-			toast.error(res.message);
-			setBtnText("Submit");
+
+		submittingRef.current = false;
+		if (!isMountedRef.current) return;
+		setIsSubmitting(false);
+
+		if (isFailure(res)) {
+			setError(actionMessage(res, "That weapon could not be created"));
+			shakeElement(form);
 			return;
 		}
 		setWeaponData(res);
-		setBtnText("Submit");
 		toast.success("Weapon created");
 		resetForm();
 	};
 
 	const resetForm = () => {
-		setRawFormData({
-			manufacturer: ``,
-			title: ``,
-			type: ``,
-			caliber: ``,
-			serialNumber: ``,
-			nfaClassification: ``,
-			text: ``,
-			files: [""],
-		});
+		setError("");
+		setRawFormData(EMPTY_WEAPON);
 	};
 
 	return (
 		<div className="row">
 			<div className="col-lg-6">
-				<form onSubmit={createWeapon}>
+				<form onSubmit={createWeapon} onReset={resetForm}>
 					<label htmlFor="manufacturer" className="form-label">
 						Manufacturer
 					</label>
@@ -267,16 +284,15 @@ const CreateForm = ({ apitoken = "" }) => {
 						placeholder={`Here goes the message`}
 						rows="3"
 					/>
-					<button type="submit" className="btn btn-light btn-sm float-start">
-						{btnText}
-					</button>
-					<button
-						type="reset"
-						onClick={resetForm}
-						className="btn btn-light btn-sm float-end"
-					>
-						Reset
-					</button>
+					{error && (
+						<div
+							className="alert alert-danger py-2 px-3 mb-3 small"
+							role="alert"
+						>
+							{error}
+						</div>
+					)}
+					<FormButtons pending={isSubmitting} />
 				</form>
 			</div>
 			<div className="col-lg-6">

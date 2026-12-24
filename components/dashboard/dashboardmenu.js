@@ -101,6 +101,57 @@ const DashboardMenu = ({ auth = {}, settings = {} }) => {
 					</Link>
 				</nav>
 			</div>
+			{/* What you have bought and what you rent, as opposed to what you sell */}
+			<div className="pb-3">
+				<small className="text-uppercase fw-semibold px-3">Your account</small>
+				<nav className="nav flex-column mt-2">
+					<Link
+						href={{
+							pathname: `/dashboard/orders`,
+							query: {},
+						}}
+						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/orders`)}`}
+					>
+						Orders
+					</Link>
+					<Link
+						href={{
+							pathname: `/dashboard/invoices`,
+							query: {},
+						}}
+						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/invoices`)}`}
+					>
+						Invoices
+					</Link>
+					<Link
+						href={{
+							pathname: `/dashboard/leases`,
+							query: {},
+						}}
+						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/leases`)}`}
+					>
+						Leases
+					</Link>
+					<Link
+						href={{
+							pathname: `/dashboard/cards`,
+							query: {},
+						}}
+						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/cards`)}`}
+					>
+						Cards
+					</Link>
+					<Link
+						href={{
+							pathname: `/dashboard/developer`,
+							query: {},
+						}}
+						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/developer`)}`}
+					>
+						Developer
+					</Link>
+				</nav>
+			</div>
 			<div className="mt-auto border-top p-3">
 				<div className="d-flex align-items-center gap-2 mb-2">
 					<Image

@@ -6,13 +6,38 @@ import ParseHtml from "@/layout/parseHtml";
 import NotVisiblePage from "@/layout/notvisiblepage";
 import ErrorPage from "@/layout/errorpage";
 import Loading from "@/app/about/loading";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 
 async function getPage(params) {
 	const res = await fetchurl(`/global/pages${params}`, "GET", "no-cache");
 	if (!res.success) notFound();
 	return res;
+}
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+	const page = await getPage(`/${process.env.NEXT_PUBLIC_ABOUT_PAGE_ID}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${page.data.title}`,
+		description: settings.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "800",
+		imageHeight: "450",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: "/about",
+		author: settings.data.author,
+		createdAt: settings.data.createdAt,
+		updatedAt: settings.data.updatedAt,
+		locales: "",
+		posType: "page",
+	});
 }
 
 const AboutIndex = async ({ params, searchParams }) => {
@@ -25,25 +50,6 @@ const AboutIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${page.data.title}`}
-				description={settings.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth="800"
-				imageHeight="450"
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url="/about"
-				author={settings.data.author}
-				createdAt={settings.data.createdAt}
-				updatedAt={settings.data.updatedAt}
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<section className="bg-dark py-5 text-bg-dark">

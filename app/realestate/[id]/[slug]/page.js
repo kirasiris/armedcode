@@ -9,11 +9,11 @@ import Loading from "@/app/realestate/loading";
 import ParseHtml from "@/layout/parseHtml";
 import { fetchurl } from "@/helpers/fetchurl";
 import Globalcontent from "@/layout/content";
-import Head from "@/app/head";
-import UseMap from "@/components/global/usemap";
+import { buildMetadata } from "@/helpers/metadata";
+import Map from "@/components/global/map";
 import Globalsidebar from "@/layout/sidebar";
 import Gallery from "@/components/realestates/gallery";
-import AddToCartButton from "@/components/realestates/addtocartbutton";
+import ListingAction from "@/components/realestates/listingaction";
 import ErrorPage from "@/layout/errorpage";
 import { getGlobalData } from "@/helpers/globalData";
 
@@ -23,13 +23,41 @@ async function getRealEstate(params) {
 	return res;
 }
 
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const realestate = await getRealEstate(`/${awtdParams.id}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${realestate.data.title}`,
+		description: realestate.data.excerpt || realestate.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: realestate.data.files.avatar.location.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: realestate.data.buldingType,
+		url: `/realestates/${realestate.data._id}/${realestate.data.slug}`,
+		author: realestate.data.user.name,
+		createdAt: realestate.data.createdAt,
+		updatedAt: realestate.data.updatedAt,
+		locales: "",
+		posType: "blog",
+	});
+}
+
 const RealEstateRead = async ({ params, searchParams }) => {
 	const awtdParams = await params;
 	const awtdSearchParams = await searchParams;
 
-	const { settings } = await getGlobalData();
+	const { auth, settings } = await getGlobalData();
 
 	const realestate = await getRealEstate(`/${awtdParams.id}`);
+
+	const isRental = realestate?.data?.listingType === "rent";
 
 	// Draft It
 
@@ -45,25 +73,6 @@ const RealEstateRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${realestate.data.title}`}
-				description={realestate.data.excerpt || realestate.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={realestate.data.files.avatar.location.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category={realestate.data.buldingType}
-				url={`/realestates/${realestate.data._id}/${realestate.data.slug}`}
-				author={realestate.data.user.name}
-				createdAt={realestate.data.createdAt}
-				updatedAt={realestate.data.updatedAt}
-				locales=""
-				posType="blog"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<div className="bg-black py-5 text-bg-dark">
@@ -89,6 +98,16 @@ const RealEstateRead = async ({ params, searchParams }) => {
 													{stripeCurrencyFormatter(
 														realestate?.data?.price?.inCentsFormat,
 													)}
+												</span>
+												{isRental && (
+													<span className="fs-5 text-secondary">
+														&nbsp;/&nbsp;month
+													</span>
+												)}
+											</p>
+											<p>
+												<span className="badge bg-secondary">
+													{isRental ? "For rent" : "Final sale"}
 												</span>
 											</p>
 											<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
@@ -193,7 +212,10 @@ const RealEstateRead = async ({ params, searchParams }) => {
 															</span>
 														</p>
 													</div>
-													<UseMap object={realestate?.data} />
+													<Map
+														object={realestate?.data}
+														id={`mapbox-${realestate?.data?._id}`}
+													/>
 												</div>
 											</div>
 										</article>
@@ -225,7 +247,11 @@ const RealEstateRead = async ({ params, searchParams }) => {
 													/>
 													Send&nbsp;Message
 												</a>
-												<AddToCartButton object={realestate?.data} />
+												<ListingAction
+													object={realestate?.data}
+													rental={realestate?.rental}
+													isOnline={auth?.data?.isOnline === true}
+												/>
 											</div>
 										</div>
 										<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
@@ -256,6 +282,42 @@ const RealEstateRead = async ({ params, searchParams }) => {
 															)}
 														</span>
 													</li>
+													{isRental && (
+														<>
+															<li className="d-flex justify-content-between border-bottom my-border-color py-2">
+																<span className="text-secondary">Deposit</span>
+																<span>
+																	{realestate?.data?.rent?.deposit
+																		?.inCentsFormat > 0
+																		? stripeCurrencyFormatter(
+																				realestate.data.rent.deposit
+																					.inCentsFormat,
+																			)
+																		: `None`}
+																</span>
+															</li>
+															<li className="d-flex justify-content-between border-bottom my-border-color py-2">
+																<span className="text-secondary">Term</span>
+																<span>
+																	{realestate?.data?.rent?.leaseTermMonths > 0
+																		? `${realestate.data.rent.leaseTermMonths} months`
+																		: `Month to month`}
+																</span>
+															</li>
+															{realestate?.data?.rent?.availableFrom && (
+																<li className="d-flex justify-content-between border-bottom my-border-color py-2">
+																	<span className="text-secondary">
+																		Available&nbsp;from
+																	</span>
+																	<span>
+																		{formatDateWithoutTime(
+																			realestate.data.rent.availableFrom,
+																		)}
+																	</span>
+																</li>
+															)}
+														</>
+													)}
 													<li className="d-flex justify-content-between border-bottom my-border-color py-2">
 														<span className="text-secondary">
 															R.&nbsp;E.&nbsp;Agent

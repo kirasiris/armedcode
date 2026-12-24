@@ -5,7 +5,7 @@ import Loading from "@/app/nfatransfers/loading";
 import ParseHtml from "@/layout/parseHtml";
 import { fetchurl } from "@/helpers/fetchurl";
 import ErrorPage from "@/layout/errorpage";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 
 async function getAcquisitionsDisposals(params) {
@@ -16,6 +16,34 @@ async function getAcquisitionsDisposals(params) {
 	);
 	if (!res.success) notFound();
 	return res;
+}
+
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const acquisitionsdisposal = await getAcquisitionsDisposals(
+		`/${awtdParams.id}`,
+	);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${acquisitionsdisposal.data.title}`,
+		description: "Sorry. This page is no longer public",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/nfatransfers/${acquisitionsdisposal.data._id}`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const NFATransferRead = async ({ params, searchParams }) => {
@@ -44,25 +72,6 @@ const NFATransferRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${acquisitionsdisposal.data.title}`}
-				description="Sorry. This page is no longer public"
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/nfatransfers/${acquisitionsdisposal.data._id}`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<>
 					<Suspense fallback={<Loading />}>

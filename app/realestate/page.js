@@ -3,7 +3,7 @@ import List from "@/components/realestates/list";
 import ErrorPage from "@/layout/errorpage";
 import Globalcontent from "@/layout/content";
 import Header from "@/layout/header";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 import SearchBar from "@/layout/realestate/searchbar";
 
@@ -14,6 +14,31 @@ async function getRealEstates(params) {
 		"no-cache",
 	);
 	return res;
+}
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Real Estate`,
+		description:
+			"Discover exceptional homes, land, and investment opportunities across the country. Your perfect property is waiting.",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/realestate`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const RealEstateIndex = async ({ params, searchParams }) => {
@@ -33,25 +58,6 @@ const RealEstateIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Real Estate`}
-				description="Discover exceptional homes, land, and investment opportunities across the country. Your perfect property is waiting."
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/realestate`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<>
 					<Header

@@ -1,18 +1,26 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { fetchurl } from "@/helpers/fetchurl";
+import FormButtons from "@/components/global/formbuttons";
+import { isFailure, safeFetch } from "@/helpers/actionhelpers";
+import {
+	actionMessage,
+	shakeElement,
+	useIsMounted,
+} from "@/components/global/actionfeedback";
 
 const ApplyCouponForm = ({ objectId = 0 }) => {
 	const router = useRouter();
-
-	const [btnText, setBtnText] = useState("Submit");
+	const isMountedRef = useIsMounted();
+	const submittingRef = useRef(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isLeaving, startLeaving] = useTransition();
+	const [error, setError] = useState("");
 
 	const createCouponDiscount = async (e) => {
 		e.preventDefault();
-		setBtnText(`Processing...`);
-
+		if (submittingRef.current) return;
 		const form = e.target;
 		const formData = new FormData(form);
 
@@ -20,7 +28,11 @@ const ApplyCouponForm = ({ objectId = 0 }) => {
 			couponCode: formData.get("couponCode"),
 		};
 
-		const res = await fetchurl(
+		submittingRef.current = true;
+		setIsSubmitting(true);
+		setError("");
+
+		const res = await safeFetch(
 			`/protected/stripe/carts/${objectId}/applycoupon`,
 			"PUT",
 			"no-cache",
@@ -29,28 +41,23 @@ const ApplyCouponForm = ({ objectId = 0 }) => {
 			false,
 			false,
 		);
-		if (res.status === "error") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		if (res.status === "fail") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		setBtnText("Submit");
-		toast.success("Coupon submitted");
-		resetForm();
-		router.push(`/cart/${objectId}`);
-	};
 
-	const resetForm = () => {
-		e.target.closest("form").reset();
+		submittingRef.current = false;
+		if (!isMountedRef.current) return;
+		setIsSubmitting(false);
+
+		if (isFailure(res)) {
+			setError(actionMessage(res, "That coupon could not be applied"));
+			shakeElement(form);
+			return;
+		}
+		toast.success("Coupon applied");
+		form.reset();
+		startLeaving(() => router.refresh());
 	};
 
 	return (
-		<form onSubmit={createCouponDiscount}>
+		<form onSubmit={createCouponDiscount} onReset={() => setError("")}>
 			<label htmlFor="couponCode" className="form-label">
 				Coupon
 			</label>
@@ -60,19 +67,15 @@ const ApplyCouponForm = ({ objectId = 0 }) => {
 				type="text"
 				className="form-control text-bg-dark mb-3"
 				required
-				placeholder="John Doe"
+				placeholder="SAVE10"
 				defaultValue=""
 			/>
-			<button type="submit" className="btn btn-light btn-sm float-start">
-				{btnText}
-			</button>
-			<button
-				type="reset"
-				onClick={resetForm}
-				className="btn btn-light btn-sm float-end"
-			>
-				Reset
-			</button>
+			{error && (
+				<div className="alert alert-danger py-2 px-3 mb-3 small" role="alert">
+					{error}
+				</div>
+			)}
+			<FormButtons pending={isSubmitting || isLeaving} />
 		</form>
 	);
 };

@@ -1,18 +1,26 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { fetchurl } from "@/helpers/fetchurl";
+import FormButtons from "@/components/global/formbuttons";
+import { isFailure, safeFetch } from "@/helpers/actionhelpers";
+import {
+	actionMessage,
+	shakeElement,
+	useIsMounted,
+} from "@/components/global/actionfeedback";
 
 const AddAddressForm = ({ objectId = 0 }) => {
 	const router = useRouter();
-
-	const [btnText, setBtnText] = useState("Submit");
+	const isMountedRef = useIsMounted();
+	const submittingRef = useRef(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isLeaving, startLeaving] = useTransition();
+	const [error, setError] = useState("");
 
 	const createAddress = async (e) => {
 		e.preventDefault();
-		setBtnText(`Processing...`);
-
+		if (submittingRef.current) return;
 		const form = e.target;
 		const formData = new FormData(form);
 
@@ -20,7 +28,11 @@ const AddAddressForm = ({ objectId = 0 }) => {
 			address: formData.get("address"),
 		};
 
-		const res = await fetchurl(
+		submittingRef.current = true;
+		setIsSubmitting(true);
+		setError("");
+
+		const res = await safeFetch(
 			`/protected/addresses`,
 			"POST",
 			"no-cache",
@@ -30,26 +42,21 @@ const AddAddressForm = ({ objectId = 0 }) => {
 			false,
 		);
 
-		if (res.status === "error") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		if (res.status === "fail") {
-			toast.error(res.message);
-			setBtnText("Submit");
+		submittingRef.current = false;
+		if (!isMountedRef.current) return;
+		setIsSubmitting(false);
+
+		if (isFailure(res)) {
+			setError(actionMessage(res, "Could not save your address"));
+			shakeElement(form);
 			return;
 		}
 		toast.success("Address has been added");
-		router.push(`/cart/${objectId}`);
-	};
-
-	const resetForm = () => {
-		e.target.closest("form").reset();
+		startLeaving(() => router.push(`/cart/${objectId}`));
 	};
 
 	return (
-		<form onSubmit={createAddress}>
+		<form onSubmit={createAddress} onReset={() => setError("")}>
 			<label htmlFor="address" className="form-label">
 				Address
 			</label>
@@ -59,19 +66,15 @@ const AddAddressForm = ({ objectId = 0 }) => {
 				type="text"
 				className="form-control text-bg-dark mb-3"
 				required
-				placeholder="John Doe"
+				placeholder="1600 Pennsylvania Ave NW, Washington, DC 20500"
 				defaultValue=""
 			/>
-			<button type="submit" className="btn btn-light btn-sm float-start">
-				{btnText}
-			</button>
-			<button
-				type="reset"
-				onClick={resetForm}
-				className="btn btn-light btn-sm float-end"
-			>
-				Reset
-			</button>
+			{error && (
+				<div className="alert alert-danger py-2 px-3 mb-3 small" role="alert">
+					{error}
+				</div>
+			)}
+			<FormButtons pending={isSubmitting || isLeaving} />
 		</form>
 	);
 };

@@ -1,38 +1,37 @@
 "use client";
-import { useState } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { startAuthentication } from "@simplewebauthn/browser";
+import { setAuthTokenOnServer, setUserOnServer } from "@/helpers/fetchurl";
+import FormButtons from "@/components/global/formbuttons";
+import { isFailure, safeFetch } from "@/helpers/actionhelpers";
+import { safeReturnPage } from "@/helpers/returnpage";
 import {
-	fetchurl,
-	setAuthTokenOnServer,
-	setUserOnServer,
-} from "@/helpers/fetchurl";
+	actionMessage,
+	shakeElement,
+	useIsMounted,
+} from "@/components/global/actionfeedback";
 
 function normalizeAuthenticationOptions(options) {
 	const normalized = { ...options };
 
-	// Normalize challenge
 	if (typeof normalized.challenge !== "string") {
 		throw new Error("Challenge must be a base64url string");
 	}
 
-	// Normalize allowCredentials
 	if (Array.isArray(normalized.allowCredentials)) {
 		normalized.allowCredentials = normalized.allowCredentials.map((cred) => {
 			let id = cred.id;
 
-			// Case: Buffer serialized from backend
 			if (typeof id === "object" && id?.data) {
 				id = Uint8Array.from(id.data);
 			}
 
-			// Case: ArrayBuffer
 			if (id instanceof ArrayBuffer) {
 				id = new Uint8Array(id);
 			}
 
-			// Case: string (best case)
 			if (typeof id !== "string" && !(id instanceof Uint8Array)) {
 				console.error("Invalid credential ID:", cred.id);
 				throw new Error("Invalid allowCredentials id format");
@@ -49,36 +48,117 @@ function normalizeAuthenticationOptions(options) {
 	return normalized;
 }
 
-function handleWebAuthnError(err) {
+function webAuthnErrorMessage(err) {
 	console.error("WebAuthn error:", err);
 
-	if (err.name === "NotAllowedError") {
-		alert(
-			"Authentication was cancelled or not permitted.\n\n" +
-				"Make sure FaceID, fingerprint, or PIN is set up on this device.",
-		);
-	} else if (err.name === "InvalidStateError") {
-		alert("This credential is already registered.");
-	} else if (err.name === "SecurityError") {
-		alert("Security error: domain mismatch or insecure context.");
-	} else if (err.name === "AbortError") {
-		alert("Authentication aborted.");
-	} else {
-		alert("Unexpected authentication error: " + err.message);
+	if (err?.name === "NotAllowedError") {
+		return "Authentication was cancelled or not permitted. Make sure FaceID, fingerprint, or PIN is set up on this device.";
 	}
+	if (err?.name === "InvalidStateError") {
+		return "This credential is already registered.";
+	}
+	if (err?.name === "SecurityError") {
+		return "Security error: domain mismatch or insecure context.";
+	}
+	if (err?.name === "AbortError") {
+		return "Authentication aborted.";
+	}
+	return "Unexpected authentication error: " + err?.message;
+}
+
+async function signIn(rawFormData) {
+	let res = await safeFetch(
+		`/auth/login`,
+		"POST",
+		"no-cache",
+		rawFormData,
+		undefined,
+		false,
+		false,
+	);
+	if (isFailure(res)) {
+		return { error: actionMessage(res, "Could not log you in") };
+	}
+
+	if (res?.data?.twoFactorTokenEnabled) {
+		return {
+			info: "Please enter your 2FA token",
+			next: `/auth/validatetwofactorauth/${res?.data?._id}`,
+		};
+	}
+
+	if (res?.data?.biometricsEnabled) {
+		const challengeRes = await safeFetch(
+			`/auth/2fa/passkey/challenge/${res?.data?._id}`,
+			"PUT",
+			"no-cache",
+			{},
+			undefined,
+			false,
+			false,
+		);
+
+		if (isFailure(challengeRes)) {
+			return {
+				error: actionMessage(challengeRes, "Could not start the passkey check"),
+			};
+		}
+
+		let authResponse;
+
+		try {
+			const options = normalizeAuthenticationOptions(
+				challengeRes.biometricOptions,
+			);
+			authResponse = await startAuthentication({ optionsJSON: options });
+		} catch (err) {
+			return { error: webAuthnErrorMessage(err) };
+		}
+
+		res = await safeFetch(
+			`/auth/2fa/passkey/verify/${res?.data?._id}`,
+			"PUT",
+			"no-cache",
+			{
+				authResponse: authResponse,
+			},
+			undefined,
+			false,
+			false,
+		);
+
+		if (isFailure(res)) {
+			return {
+				error: actionMessage(res, "Your passkey could not be verified"),
+			};
+		}
+	}
+
+	try {
+		await setAuthTokenOnServer(res?.token);
+
+		const loadUser = await safeFetch(`/auth/me`, "GET", "default");
+
+		await setUserOnServer(await loadUser?.data);
+	} catch (err) {
+		return { error: err?.message || "Could not log you in" };
+	}
+
+	return {};
 }
 
 const LoginForm = () => {
 	const router = useRouter();
-	const awtdParams = useParams();
 	const awtdSearchParams = useSearchParams();
-
-	const [btnText, setBtnText] = useState("Submit");
+	const isMountedRef = useIsMounted();
+	const submittingRef = useRef(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isLeaving, startLeaving] = useTransition();
+	const [error, setError] = useState("");
 
 	const loginAccount = async (e) => {
 		e.preventDefault();
-		setBtnText(`Processing`);
-
+		if (submittingRef.current) return;
 		const form = e.target;
 		const formData = new FormData(form);
 
@@ -90,95 +170,35 @@ const LoginForm = () => {
 		};
 
 		if (rawFormData.captcha !== "5") {
-			toast.error("There was an error, try again");
-			setBtnText("Submit");
+			setError("There was an error, try again");
+			shakeElement(form);
 			return;
 		}
 
-		let res = await fetchurl(
-			`/auth/login`,
-			"POST",
-			"no-cache",
-			rawFormData,
-			undefined,
-			false,
-			false,
-		);
-		if (res.status === "error") {
-			toast.error(res.message);
-			setBtnText("Submit");
+		submittingRef.current = true;
+		setIsSubmitting(true);
+		setError("");
+
+		const { error: failure, info, next } = await signIn(rawFormData);
+
+		submittingRef.current = false;
+		if (!isMountedRef.current) return;
+		setIsSubmitting(false);
+
+		if (failure) {
+			setError(failure);
+			shakeElement(form);
 			return;
 		}
-		if (res.status === "fail") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-
-		// If 2fa enabled
-		if (res?.data?.twoFactorTokenEnabled) {
-			toast.info("Please enter your 2FA token");
-			router.push(`/auth/validatetwofactorauth/${res?.data?._id}`);
-			return;
-		}
-
-		// If passkey enabled
-		if (res?.data?.biometricsEnabled) {
-			const challengeRes = await fetchurl(
-				`/auth/2fa/passkey/challenge/${res?.data?._id}`,
-				"PUT",
-				"no-cache",
-				{},
-				undefined,
-				false,
-				false,
-			);
-
-			let options = challengeRes.biometricOptions;
-
-			options = normalizeAuthenticationOptions(options);
-
-			let authResponse;
-
-			try {
-				authResponse = await startAuthentication({ optionsJSON: options });
-			} catch (err) {
-				handleWebAuthnError(err);
-				return;
-			}
-
-			res = await fetchurl(
-				`/auth/2fa/passkey/verify/${res?.data?._id}`,
-				"PUT",
-				"no-cache",
-				{
-					authResponse: authResponse,
-				},
-				undefined,
-				false,
-				false,
-			);
-		}
-
-		// Else continue,
-		// furthermore, setAuthTokenOnServer needs to be prior to setUserOnServer
-		await setAuthTokenOnServer(res?.token);
-
-		const loadUser = await fetchurl(`/auth/me`, "GET", "default");
-
-		await setUserOnServer(await loadUser?.data);
-
-		let returnpage = awtdSearchParams.get("returnpage");
-
-		router.push(returnpage || `/auth/profile`);
-	};
-
-	const resetForm = (e) => {
-		e.target.closest("form").reset();
+		if (info) toast.info(info);
+		const returnpage =
+			next ||
+			safeReturnPage(awtdSearchParams.get("returnpage"), `/auth/profile`);
+		startLeaving(() => router.push(returnpage));
 	};
 
 	return (
-		<form onSubmit={loginAccount}>
+		<form onSubmit={loginAccount} onReset={() => setError("")}>
 			<label htmlFor="email" className="form-label">
 				Email
 			</label>
@@ -214,16 +234,12 @@ const LoginForm = () => {
 				required
 				placeholder="0"
 			/>
-			<button type="submit" className="btn btn-light btn-sm float-start">
-				{btnText}
-			</button>
-			<button
-				type="reset"
-				onClick={resetForm}
-				className="btn btn-light btn-sm float-end"
-			>
-				Reset
-			</button>
+			{error && (
+				<div className="alert alert-danger py-2 px-3 mb-3 small" role="alert">
+					{error}
+				</div>
+			)}
+			<FormButtons pending={isSubmitting || isLeaving} />
 		</form>
 	);
 };

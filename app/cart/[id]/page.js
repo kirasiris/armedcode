@@ -4,7 +4,7 @@ import Link from "next/link";
 import { fetchurl } from "@/helpers/fetchurl";
 import List from "@/components/cart/dblist";
 import ErrorPage from "@/layout/errorpage";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 import Globalcontent from "@/layout/content";
 import Globalsidebar from "@/layout/sidebar";
@@ -19,6 +19,30 @@ async function getCarts(params) {
 async function getAddresses(params) {
 	const res = await fetchurl(`/global/addresses${params}`, "GET", "no-cache");
 	return res;
+}
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Cart`,
+		description: "Check your items before checkout!",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/cart`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const CartRead = async ({ params, searchParams }) => {
@@ -89,25 +113,6 @@ const CartRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Cart`}
-				description="Check your items before checkout!"
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/cart`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<section className="bg-black py-5 text-bg-dark">
 					<div className="container">

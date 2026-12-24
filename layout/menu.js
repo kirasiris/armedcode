@@ -115,6 +115,22 @@ const Menu = ({
 						</li>
 					</Nav>
 					<Nav as="ul">
+						{/* The cart follows guests too, so it sits outside the auth check */}
+						<li className="nav-item">
+							<Link
+								href={{
+									pathname: `${canonical}/cart`,
+									query: {},
+								}}
+								className={`nav-link ${isActive(`${canonical}/cart`)}`}
+							>
+								<i
+									aria-hidden="true"
+									className="fa-solid fa-cart-shopping align-middle me-2"
+								/>
+								Cart&nbsp;({getItemsCount()})
+							</Link>
+						</li>
 						{auth?.data?.isOnline ? (
 							<>
 								<li className="nav-item">
@@ -128,6 +144,28 @@ const Menu = ({
 										Dashboard
 									</Link>
 								</li>
+								<li className="nav-item">
+									<Link
+										href={{
+											pathname: `${canonical}/dashboard/orders`,
+											query: {},
+										}}
+										className={`nav-link ${isActive(`${canonical}/dashboard/orders`)}`}
+									>
+										Orders
+									</Link>
+								</li>
+								<li className="nav-item">
+									<Link
+										href={{
+											pathname: `${canonical}/dashboard/leases`,
+											query: {},
+										}}
+										className={`nav-link ${isActive(`${canonical}/dashboard/leases`)}`}
+									>
+										Leases
+									</Link>
+								</li>
 								{/* <li className="nav-item">
 									<Link
 										href={{
@@ -139,17 +177,6 @@ const Menu = ({
 										API
 									</Link>
 								</li> */}
-								<li className="nav-item">
-									<Link
-										href={{
-											pathname: `${canonical}/cart`,
-											query: {},
-										}}
-										className={`nav-link ${isActive(`${canonical}/cart`)}`}
-									>
-										Cart {getItemsCount()} Items
-									</Link>
-								</li>
 								<li className="nav-item">
 									<button
 										type="button"

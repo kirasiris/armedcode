@@ -5,7 +5,7 @@ import { stripeCurrencyFormatter } from "befree-utilities";
 import Loading from "@/app/store/loading";
 import { fetchurl } from "@/helpers/fetchurl";
 import Globalcontent from "@/layout/content";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import AddToCartButton from "@/components/store/addtocartbutton";
 import ErrorPage from "@/layout/errorpage";
 import { getGlobalData } from "@/helpers/globalData";
@@ -14,6 +14,32 @@ async function getProduct(params) {
 	const res = await fetchurl(`/global/products${params}`, "GET", "no-cache");
 	if (!res.success) notFound();
 	return res;
+}
+
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const product = await getProduct(`/${awtdParams.id}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${product.data.title}`,
+		description: product.data.excerpt || product.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: product.data.files.avatar.location.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: product.data.type,
+		url: `/store/${product.data._id}/${product.data.slug}`,
+		author: product.data.user.name,
+		createdAt: product.data.createdAt,
+		updatedAt: product.data.updatedAt,
+		locales: "",
+		posType: "product",
+	});
 }
 
 const StoreRead = async ({ params, searchParams }) => {
@@ -38,25 +64,6 @@ const StoreRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${product.data.title}`}
-				description={product.data.excerpt || product.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={product.data.files.avatar.location.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category={product.data.type}
-				url={`/store/${product.data._id}/${product.data.slug}`}
-				author={product.data.user.name}
-				createdAt={product.data.createdAt}
-				updatedAt={product.data.updatedAt}
-				locales=""
-				posType="product"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<section className="bg-black py-5 text-bg-dark">
@@ -109,13 +116,8 @@ const StoreRead = async ({ params, searchParams }) => {
 												SKU: {product?.data?.sku}
 											</span>
 										</p>
-										{auth?.data?.isOnline ? (
-											<AddToCartButton object={product?.data} />
-										) : (
-											<button className="btn btn-light btn-sm w-100 text-uppercase mb-4">
-												Login to Add to Cart
-											</button>
-										)}
+										{/* Guests buy here too, so no sign in gate */}
+										<AddToCartButton object={product?.data} />
 										<h2>Specifications</h2>
 										{product?.data?.category === "weapons" && (
 											<ul>

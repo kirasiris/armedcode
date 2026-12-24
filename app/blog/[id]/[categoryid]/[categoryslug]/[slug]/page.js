@@ -6,13 +6,39 @@ import ParseHtml from "@/layout/parseHtml";
 import { fetchurl } from "@/helpers/fetchurl";
 import Globalcontent from "@/layout/content";
 import ErrorPage from "@/layout/errorpage";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 
 async function getBlog(params) {
 	const res = await fetchurl(`/global/blogs${params}`, "GET", "no-cache");
 	if (!res.success) notFound();
 	return res;
+}
+
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const blog = await getBlog(`/${awtdParams.id}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${blog.data.title}`,
+		description: blog.data.excerpt || blog.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: blog.data.files.avatar.location.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: blog.data.category.title,
+		url: `/blog/${blog.data._id}/${blog.data.category._id}/${blog.data.category.slug}/${blog.data.slug}`,
+		author: blog.data.user.name,
+		createdAt: blog.data.createdAt,
+		updatedAt: blog.data.updatedAt,
+		locales: "",
+		posType: "blog",
+	});
 }
 
 const BlogRead = async ({ params, searchParams }) => {
@@ -37,25 +63,6 @@ const BlogRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${blog.data.title}`}
-				description={blog.data.excerpt || blog.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={blog.data.files.avatar.location.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category={blog.data.category.title}
-				url={`/blog/${blog.data._id}/${blog.data.category._id}/${blog.data.category.slug}/${blog.data.slug}`}
-				author={blog.data.user.name}
-				createdAt={blog.data.createdAt}
-				updatedAt={blog.data.updatedAt}
-				locales=""
-				posType="blog"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<section className="bg-black py-5 text-bg-dark">

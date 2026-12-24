@@ -1,5 +1,9 @@
+import { PublicReadPageSkeleton } from "@/components/global/skeletons";
+
 const Loading = () => {
-	return <>Loading page...</>;
+	return (
+		<PublicReadPageSkeleton label="the about page" image={false} sidebar={false} />
+	);
 };
 
 export default Loading;

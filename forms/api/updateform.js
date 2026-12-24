@@ -1,31 +1,49 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { checkEmptyObject } from "befree-utilities";
-import { useRouter } from "next/navigation";
-import { fetchurl } from "@/helpers/fetchurl";
+import { useRouter, useSearchParams } from "next/navigation";
 import JsonResponses from "@/components/global/jsonresponses";
 import List from "@/components/api/list";
+import FormButtons from "@/components/global/formbuttons";
+import { isFailure, safeFetch } from "@/helpers/actionhelpers";
+import {
+	actionMessage,
+	shakeElement,
+	useIsMounted,
+} from "@/components/global/actionfeedback";
 
-const UpdateForm = ({
-	apitoken = "",
-	objects = [],
-	params = [],
-	searchParams = {},
-}) => {
+const EMPTY_WEAPON = {
+	manufacturer: ``,
+	title: ``,
+	type: ``,
+	caliber: ``,
+	serialNumber: ``,
+	nfaClassification: ``,
+	text: ``,
+	files: [""],
+};
+
+const seedFrom = (object = {}) => ({
+	manufacturer: object?.manufacturer ?? ``,
+	title: object?.title ?? ``,
+	type: object?.type ?? ``,
+	caliber: object?.caliber ?? ``,
+	serialNumber: object?.serialNumber ?? ``,
+	nfaClassification: object?.nfaClassification ?? ``,
+	text: object?.text ?? ``,
+	files: object?.files?.length > 0 ? object.files : [""],
+});
+
+const UpdateForm = ({ apitoken = "", objects = [] }) => {
 	const router = useRouter();
-	const [rawFormData, setRawFormData] = useState({
-		manufacturer: ``,
-		title: ``,
-		type: ``,
-		caliber: ``,
-		serialNumber: ``,
-		nfaClassification: ``,
-		text: ``,
-		files: [""],
-	});
+	const searchParams = useSearchParams();
+	const weaponId = searchParams.get("_id");
+	const isMountedRef = useIsMounted();
+	const submittingRef = useRef(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [error, setError] = useState("");
+	const [rawFormData, setRawFormData] = useState(EMPTY_WEAPON);
 
-	const [btnText, setBtnText] = useState("Submit");
 	const {
 		manufacturer,
 		title,
@@ -63,54 +81,26 @@ const UpdateForm = ({
 		});
 	};
 
-	const upgradeWeapon = async (e) => {
-		e.preventDefault();
-		setBtnText(`Processing...`);
-		const res = await fetchurl(
-			`/protected/weapons`,
-			"PUT",
-			"no-cache",
-			rawFormData,
-		);
-		if (res.status === "error") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		if (res.status === "fail") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		setWeaponData(res);
-		setBtnText("Submit");
-		toast.success("Weapon updated");
-		resetForm();
-	};
-
-	const resetForm = () => {
-		setRawFormData({
-			manufacturer: ``,
-			title: ``,
-			type: ``,
-			caliber: ``,
-			serialNumber: ``,
-			nfaClassification: ``,
-			text: ``,
-			files: [""],
-		});
-	};
-
-	// Fetch single object
-	const [weapons, setWeapons] = useState(objects);
+	// Fetch the weapon the list links to
 	const [weapon, setWeapon] = useState({});
-	const [loading, setLoading] = useState(true);
+	const [seededId, setSeededId] = useState(weaponId || "");
+
+	// Re-seed during render rather than in an effect: switching rows must not
+	// leave the previous weapon's values in the inputs for a frame.
+	if (seededId !== (weaponId || "")) {
+		setSeededId(weaponId || "");
+		setWeapon({});
+		setRawFormData(EMPTY_WEAPON);
+		setError("");
+	}
 
 	useEffect(() => {
+		if (!weaponId) return;
+
 		const abortController = new AbortController();
-		const fetchWeapon = async (id) => {
-			const res = await fetchurl(
-				`/weapons/${id}`,
+		const fetchWeapon = async () => {
+			const res = await safeFetch(
+				`/protected/weapons/${weaponId}`,
 				"GET",
 				"default",
 				{},
@@ -118,22 +108,58 @@ const UpdateForm = ({
 				false,
 				false,
 			);
-			if (res?.data) {
-				setWeapon(res.data);
-				setLoading(false);
-			} else {
-				router.push(`/weapons/read`, { scroll: false });
+			if (abortController.signal.aborted) return;
+			if (isFailure(res) || !res?.data) {
+				toast.error(actionMessage(res, "That weapon could not be loaded"));
+				router.push(`/api/update`, { scroll: false });
+				return;
 			}
-			if (!checkEmptyObject(searchParams)) {
-				setLoading(true);
-				fetchWeapon(searchParams._id);
-			}
+			setWeapon(res.data);
+			setRawFormData(seedFrom(res.data));
 		};
-		return () => abortController.abort();
-	}, [router, searchParams]);
 
-	const loadWeapon = async (id) => {
-		router.push(`/api/read/${id}`, { scroll: false });
+		fetchWeapon();
+		return () => abortController.abort();
+	}, [weaponId, router]);
+
+	const upgradeWeapon = async (e) => {
+		e.preventDefault();
+		if (submittingRef.current) return;
+		const form = e.target;
+
+		if (!weapon?._id) {
+			setError("Pick a weapon from the list above first");
+			shakeElement(form);
+			return;
+		}
+
+		submittingRef.current = true;
+		setIsSubmitting(true);
+		setError("");
+
+		const res = await safeFetch(
+			`/protected/weapons/${weapon._id}`,
+			"PUT",
+			"no-cache",
+			rawFormData,
+		);
+
+		submittingRef.current = false;
+		if (!isMountedRef.current) return;
+		setIsSubmitting(false);
+
+		if (isFailure(res)) {
+			setError(actionMessage(res, "That weapon could not be updated"));
+			shakeElement(form);
+			return;
+		}
+		setWeaponData(res);
+		toast.success("Weapon updated");
+	};
+
+	const resetForm = () => {
+		setError("");
+		setRawFormData(weapon?._id ? seedFrom(weapon) : EMPTY_WEAPON);
 	};
 
 	return (
@@ -141,9 +167,9 @@ const UpdateForm = ({
 			<div className="col-lg-6">
 				<div className="bg-dark p-4 mb-3 rounded">
 					<p>Select a Weapon to Update</p>
-					<List objects={weapons} params={params} searchParams={searchParams} />
+					<List objects={objects} basePath="/api/update" />
 				</div>
-				<form onSubmit={upgradeWeapon}>
+				<form onSubmit={upgradeWeapon} onReset={resetForm}>
 					<label htmlFor="manufacturer" className="form-label">
 						Manufacturer
 					</label>
@@ -315,16 +341,15 @@ const UpdateForm = ({
 						placeholder={`Here goes the message`}
 						rows="3"
 					/>
-					<button type="submit" className="btn btn-light btn-sm float-start">
-						{btnText}
-					</button>
-					<button
-						type="reset"
-						onClick={resetForm}
-						className="btn btn-light btn-sm float-end"
-					>
-						Reset
-					</button>
+					{error && (
+						<div
+							className="alert alert-danger py-2 px-3 mb-3 small"
+							role="alert"
+						>
+							{error}
+						</div>
+					)}
+					<FormButtons pending={isSubmitting} disabled={!weapon?._id} />
 				</form>
 			</div>
 			<div className="col-lg-6">
@@ -339,7 +364,7 @@ const UpdateForm = ({
 						<JsonResponses
 							text={`fetch('${
 								process.env.NEXT_PUBLIC_API_URL
-							}/protected/weapons', {
+							}/protected/weapons/${weapon?._id || ":id"}', {
   method: "PUT",
   headers: {
     'armed_code_sk': '${apitoken || "12345abcdef67890"}',

@@ -11,7 +11,7 @@ import ErrorPage from "@/layout/errorpage";
 import YourApiKey from "@/components/api/yourapikey";
 import JsonResponses from "@/components/global/jsonresponses";
 import List from "@/components/memberships/list";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 
 async function getAPIMemberships(params) {
@@ -21,6 +21,30 @@ async function getAPIMemberships(params) {
 		"default",
 	);
 	return res;
+}
+
+export async function generateMetadata() {
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - API`,
+		description: "Learn how to programatically communicate with my DB!",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/api`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const ApiIndex = async ({ params, searchParams }) => {
@@ -42,25 +66,6 @@ const ApiIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - API`}
-				description="Learn how to programatically communicate with my DB!"
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/api`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<section className="bg-black text-bg-dark py-5">
 					<div className="container">

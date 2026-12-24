@@ -9,7 +9,7 @@ import ErrorPage from "@/layout/errorpage";
 import ParseHtml from "@/layout/parseHtml";
 import Sidebar from "@/layout/theme/sidebar";
 import NotVisiblePage from "@/layout/notvisiblepage";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 
 async function getTheme(params) {
@@ -58,6 +58,32 @@ async function getReadMe(repoName) {
 	return response;
 }
 
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const theme = await getTheme(`/${awtdParams.id}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${theme.data.title}`,
+		description: theme.data.excerpt || theme.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: theme.data.files.avatar.location.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: theme.data.category.title,
+		url: `/theme/${theme.data._id}/${theme.data.category._id}/${theme.data.category.slug}/${theme.data.slug}`,
+		author: theme.data.user.name,
+		createdAt: theme.data.createdAt,
+		updatedAt: theme.data.updatedAt,
+		locales: "",
+		posType: "theme",
+	});
+}
+
 const ThemeRead = async ({ params, searchParams }) => {
 	const awtdParams = await params;
 	const awtdSearchParams = await searchParams;
@@ -88,25 +114,6 @@ const ThemeRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${theme.data.title}`}
-				description={theme.data.excerpt || theme.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={theme.data.files.avatar.location.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category={theme.data.category.title}
-				url={`/theme/${theme.data._id}/${theme.data.category._id}/${theme.data.category.slug}/${theme.data.slug}`}
-				author={theme.data.user.name}
-				createdAt={theme.data.createdAt}
-				updatedAt={theme.data.updatedAt}
-				locales=""
-				posType="theme"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<section className="bg-black py-5 text-bg-dark">

@@ -103,7 +103,9 @@ const Map = ({
 	const lastFitKeyRef = useRef(null);
 	const highlightRef = useRef([]);
 	const callbacksRef = useRef({ onSelect, onHover, onBoundsChange, getHref });
-	callbacksRef.current = { onSelect, onHover, onBoundsChange, getHref };
+	useEffect(() => {
+		callbacksRef.current = { onSelect, onHover, onBoundsChange, getHref };
+	});
 
 	useEffect(() => {
 		let cancelled = false;

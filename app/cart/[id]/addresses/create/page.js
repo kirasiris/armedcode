@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { fetchurl } from "@/helpers/fetchurl";
 import Globalcontent from "@/layout/content";
 import Loading from "@/app/blog/loading";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 import ErrorPage from "@/layout/errorpage";
 import AddAddressForm from "@/forms/cart/addaddressform";
@@ -12,6 +12,32 @@ import Globalsidebar from "@/layout/sidebar";
 async function getCarts(params) {
 	const res = await fetchurl(`/global/carts${params}`, "GET", "no-cache");
 	return res;
+}
+
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const cart = await getCarts(`/${awtdParams.id}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Cart Addresses`,
+		description: "Manage your addresses",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/cart/${cart?.data?._id}/addresses/create`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const CreateAddress = async ({ params, searchParams }) => {
@@ -27,25 +53,6 @@ const CreateAddress = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Cart Addresses`}
-				description={"Manage your addresses"}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/cart/${cart?.data?._id}/addresses/create`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<section className="bg-black py-5 text-bg-dark">

@@ -20,10 +20,7 @@ async function getWeapons(params) {
 	return res;
 }
 
-const ApiUpdate = async ({ params, searchParams }) => {
-	const awtdParams = await params;
-	const awtdSearchParams = await searchParams;
-
+const ApiUpdate = async () => {
 	const auth = await getAuthenticatedUser();
 
 	const apitoken = await getAPITokenOnServer();
@@ -51,12 +48,7 @@ const ApiUpdate = async ({ params, searchParams }) => {
 						</p>
 					</div>
 					<div className="card-body">
-						<UpdateForm
-							apitoken={apitoken?.value}
-							objects={weapons}
-							params={awtdParams}
-							searchParams={awtdSearchParams}
-						/>
+						<UpdateForm apitoken={apitoken?.value} objects={weapons?.data} />
 					</div>
 				</div>
 			</div>

@@ -1,18 +1,26 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { fetchurl } from "@/helpers/fetchurl";
+import FormButtons from "@/components/global/formbuttons";
+import { isFailure, safeFetch } from "@/helpers/actionhelpers";
+import {
+	actionMessage,
+	shakeElement,
+	useIsMounted,
+} from "@/components/global/actionfeedback";
 
-const ServiceEmailForm = ({}) => {
+const ServiceEmailForm = () => {
 	const router = useRouter();
-
-	const [btnText, setBtnText] = useState("Submit");
+	const isMountedRef = useIsMounted();
+	const submittingRef = useRef(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isRefreshing, startRefreshing] = useTransition();
+	const [error, setError] = useState("");
 
 	const createServiceEmail = async (e) => {
 		e.preventDefault();
-		setBtnText(`Processing...`);
-
+		if (submittingRef.current) return;
 		const form = e.target;
 		const formData = new FormData(form);
 
@@ -26,12 +34,16 @@ const ServiceEmailForm = ({}) => {
 		};
 
 		if (rawFormData.captcha !== "5") {
-			toast.error("There was an error, try again");
-			setBtnText("Submit");
+			setError("There was an error, try again");
+			shakeElement(form);
 			return;
 		}
 
-		const res = await fetchurl(
+		submittingRef.current = true;
+		setIsSubmitting(true);
+		setError("");
+
+		const res = await safeFetch(
 			`/global/contactemails`,
 			"POST",
 			"no-cache",
@@ -40,28 +52,23 @@ const ServiceEmailForm = ({}) => {
 			false,
 			false,
 		);
-		if (res.status === "error") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		if (res.status === "fail") {
-			toast.error(res.message);
-			setBtnText("Submit");
-			return;
-		}
-		setBtnText("Submit");
-		toast.success("Email sent");
-		resetForm();
-		router.push(`/`);
-	};
 
-	const resetForm = () => {
-		e.target.closest("form").reset();
+		submittingRef.current = false;
+		if (!isMountedRef.current) return;
+		setIsSubmitting(false);
+
+		if (isFailure(res)) {
+			setError(actionMessage(res, "Your request could not be sent"));
+			shakeElement(form);
+			return;
+		}
+		toast.success("Email sent");
+		form.reset();
+		startRefreshing(() => router.refresh());
 	};
 
 	return (
-		<form onSubmit={createServiceEmail}>
+		<form onSubmit={createServiceEmail} onReset={() => setError("")}>
 			<label htmlFor="name" className="form-label">
 				Name
 			</label>
@@ -124,16 +131,12 @@ const ServiceEmailForm = ({}) => {
 				placeholder="0"
 				defaultValue=""
 			/>
-			<button type="submit" className="btn btn-light btn-sm float-start">
-				{btnText}
-			</button>
-			<button
-				type="reset"
-				onClick={resetForm}
-				className="btn btn-light btn-sm float-end"
-			>
-				Reset
-			</button>
+			{error && (
+				<div className="alert alert-danger py-2 px-3 mb-3 small" role="alert">
+					{error}
+				</div>
+			)}
+			<FormButtons pending={isSubmitting || isRefreshing} />
 		</form>
 	);
 };

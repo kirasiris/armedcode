@@ -3,7 +3,7 @@ import List from "@/components/store/list";
 import ErrorPage from "@/layout/errorpage";
 import Globalcontent from "@/layout/content";
 import Header from "@/layout/header";
-import Head from "@/app/head";
+import { buildMetadata } from "@/helpers/metadata";
 import { getGlobalData } from "@/helpers/globalData";
 import SearchBar from "@/layout/store/searchbar";
 
@@ -14,6 +14,51 @@ async function getProducts(params) {
 		"no-cache",
 	);
 	return res;
+}
+
+export async function generateMetadata({ searchParams }) {
+	const awtdSearchParams = await searchParams;
+	const keyword = awtdSearchParams.keyword;
+	const page = awtdSearchParams.page || 1;
+	const limit = awtdSearchParams.limit || 10;
+	const sort = awtdSearchParams.sort || "-createdAt";
+	const keywordQuery =
+		keyword !== "" && keyword !== undefined ? `&keyword=${keyword}` : "";
+	const categoryQuery =
+		awtdSearchParams.category !== `` && awtdSearchParams.category !== undefined
+			? `&category=${awtdSearchParams.category}`
+			: "";
+	const typeQuery =
+		awtdSearchParams.type !== `` && awtdSearchParams.type !== undefined
+			? `&type=${awtdSearchParams.type}`
+			: "";
+	const subCategoryQuery =
+		awtdSearchParams.sub_category !== `` &&
+		awtdSearchParams.sub_category !== undefined
+			? `&sub_category=${awtdSearchParams.sub_category}`
+			: "";
+	const decrypt = awtdSearchParams.decrypt === "true" ? "&decrypt=true" : "";
+	const { settings } = await getGlobalData();
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - Search results of ${awtdSearchParams.keyword}`,
+		description: "Search results...",
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/store/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}${categoryQuery}${typeQuery}${subCategoryQuery}${decrypt}`,
+		author: "",
+		createdAt: "",
+		updatedAt: "",
+		locales: "",
+		posType: "page",
+	});
 }
 
 const StoreSearchIndex = async ({ params, searchParams }) => {
@@ -49,25 +94,6 @@ const StoreSearchIndex = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - Search results of ${awtdSearchParams.keyword}`}
-				description={"Search results..."}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/store/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}${categoryQuery}${typeQuery}${subCategoryQuery}${decrypt}`}
-				author=""
-				createdAt=""
-				updatedAt=""
-				locales=""
-				posType="page"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<>
 					<Header

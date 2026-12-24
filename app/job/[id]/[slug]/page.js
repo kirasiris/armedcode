@@ -4,8 +4,8 @@ import Loading from "@/app/job/loading";
 import ParseHtml from "@/layout/parseHtml";
 import { fetchurl } from "@/helpers/fetchurl";
 import Globalcontent from "@/layout/content";
-import Head from "@/app/head";
-import UseMap from "@/components/global/usemap";
+import { buildMetadata } from "@/helpers/metadata";
+import Map from "@/components/global/map";
 import ErrorPage from "@/layout/errorpage";
 import { getGlobalData } from "@/helpers/globalData";
 
@@ -13,6 +13,32 @@ async function getJob(params) {
 	const res = await fetchurl(`/global/jobs${params}`, "GET", "no-cache");
 	if (!res.success) notFound();
 	return res;
+}
+
+export async function generateMetadata({ params }) {
+	const awtdParams = await params;
+	const { settings } = await getGlobalData();
+	const job = await getJob(`/${awtdParams.id}`);
+
+	return buildMetadata({
+		title: `${settings?.data?.title} - ${job.data.title}`,
+		description: job.data.excerpt || job.data.text,
+		favicon: settings?.data?.favicon?.location?.secure_location,
+		postImage: settings.data.showcase_image?.location?.secure_location,
+		imageWidth: "",
+		imageHeight: "",
+		videoWidth: "",
+		videoHeight: "",
+		card: "summary",
+		robots: "",
+		category: "",
+		url: `/job/${job.data._id}/${job.data.slug}`,
+		author: job.data.user.name,
+		createdAt: job.data.createdAt,
+		updatedAt: job.data.updatedAt,
+		locales: "",
+		posType: "job",
+	});
 }
 
 const JobRead = async ({ params, searchParams }) => {
@@ -37,25 +63,6 @@ const JobRead = async ({ params, searchParams }) => {
 
 	return (
 		<>
-			<Head
-				title={`${settings?.data?.title} - ${job.data.title}`}
-				description={job.data.excerpt || job.data.text}
-				favicon={settings?.data?.favicon?.location?.secure_location}
-				postImage={settings.data.showcase_image?.location?.secure_location}
-				imageWidth=""
-				imageHeight=""
-				videoWidth=""
-				videoHeight=""
-				card="summary"
-				robots=""
-				category=""
-				url={`/job/${job.data._id}/${job.data.slug}`}
-				author={job.data.user.name}
-				createdAt={job.data.createdAt}
-				updatedAt={job.data.updatedAt}
-				locales=""
-				posType="job"
-			/>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<div className="bg-black py-5 text-bg-dark">
@@ -67,7 +74,10 @@ const JobRead = async ({ params, searchParams }) => {
 										<article>
 											<section>
 												<ParseHtml text={job?.data?.text} />
-												<UseMap object={job?.data} />
+												<Map
+													object={job?.data}
+													id={`mapbox-${job?.data?._id}`}
+												/>
 											</section>
 										</article>
 									) : (
