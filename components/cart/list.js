@@ -8,7 +8,7 @@ import Globalcontent from "@/layout/content";
 import Globalsidebar from "@/layout/sidebar";
 import OrderSummary from "@/components/checkout/ordersummary";
 import { useStoreCart } from "@/context/cartcontext";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import { quoteCart } from "@/helpers/storeapi";
 
 const List = ({ objects = [], auth = {} }) => {

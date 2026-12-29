@@ -149,3 +149,62 @@ MAPBOX
 	transform: scale(1.05);
 	transition: transform 0.3s ease;
 }
+
+/*****************************
+PROFILE PICTURES
+*****************************/
+.widget-header {
+	width: auto;
+	height: 125px;
+	background-position: center !important;
+	background-size: cover !important;
+}
+
+.widget-body {
+	padding: 50px 15px 15px;
+	position: relative;
+}
+
+.widget-img {
+	position: absolute;
+	width: 64px;
+	height: 64px;
+	left: 50%;
+	margin-left: -32px;
+	top: -32px;
+}
+
+.img-border {
+	box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1);
+}
+
+.profile-navbar nav {
+	overflow: auto;
+	white-space: nowrap;
+}
+
+.profile-navbar .nav-link {
+	display: inline-block;
+}
+
+/*****************************
+MANSORY LAYOUT FOR AUTH EDIT AVATAR, COVER AND UPLOAD PICTURE PAGES
+*****************************/
+.masonry-container {
+	column-count: 3;
+	column-gap: 1rem;
+}
+.masonry-item {
+	break-inside: avoid;
+	margin-bottom: 1rem;
+}
+@media (max-width: 768px) {
+	.masonry-container {
+		column-count: 2;
+	}
+}
+@media (max-width: 576px) {
+	.masonry-container {
+		column-count: 1;
+	}
+}

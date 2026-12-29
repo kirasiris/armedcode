@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import Link from "next/link";
 import Globalsidebar from "../sidebar";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import UseDropzone from "@/components/global/usedropzone";
 
 const Sidebar = ({ auth = {}, token = null, returtopageurl = "/" }) => {
@@ -386,7 +386,7 @@ const Sidebar = ({ auth = {}, token = null, returtopageurl = "/" }) => {
 															type="button"
 															className="btn btn-sm btn-danger position-absolute top-0 end-0 m-2"
 															onClick={() =>
-																setObjectData((prev) => ({
+																setReviewData((prev) => ({
 																	...prev,
 																	files: prev.files.filter(
 																		(_, i) => i !== index,

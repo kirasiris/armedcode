@@ -1,10 +1,10 @@
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 
 const Sitemap = async () => {
 	const allReviews = await fetchurl(
 		`/global/comments?limit=10&postType=review&status=published`,
 		"GET",
-		"no-cache"
+		"no-cache",
 	);
 
 	const themes = allReviews.data.map((doc) => {

@@ -14,7 +14,7 @@ import {
 	removeMyCard,
 	setMyDefaultCard,
 } from "@/helpers/storeapi";
-import { isFailure } from "@/helpers/actionhelpers";
+import { isFailure } from "@/helpers/filemanagerhelpers";
 import {
 	actionMessage,
 	useIsMounted,
@@ -246,7 +246,7 @@ const CardsOnFile = ({
 								>
 									{cardLabel(card)}
 									<br />
-									<span className="text-secondary small">
+									<span className="small">
 										Expires&nbsp;
 										{`${card.expMonth}`.padStart(2, "0")}/{card.expYear}
 										{card.id === defaultId && <>&nbsp;&middot;&nbsp;Default</>}
@@ -300,7 +300,7 @@ const CardsOnFile = ({
 					))}
 				</ul>
 			) : (
-				<p className="text-secondary">
+				<p>
 					You have no card saved yet. Rent is taken every month, so a lease
 					needs one.
 				</p>

@@ -16,6 +16,12 @@ const DashboardCardHeaderMenu = ({
 	handleTrashAllFunction = () => {},
 	handleDeleteAllFunction = () => {},
 	classList = "",
+	handleAllUsageCountEnabled = false,
+	handleAllUsageCount = () => {},
+	countingAll = false,
+	isDirty = false,
+	saving = false,
+	handleSave = () => {},
 }) => {
 	const router = useRouter();
 
@@ -28,7 +34,7 @@ const DashboardCardHeaderMenu = ({
 	const searchData = async (e) => {
 		e.preventDefault();
 		router.push(
-			`${searchOn}/search?keyword=${keyword}&page=1&limit=10&sort=-createdAt`
+			`${searchOn}/search?keyword=${keyword}&page=1&limit=10&sort=-createdAt`,
 		);
 	};
 
@@ -70,7 +76,7 @@ const DashboardCardHeaderMenu = ({
 			</div>
 			<div className="float-end my-1">
 				<div className="btn-group">
-					{addLink === "/dashboard/courses/create" && stripeChargesEnabled ? (
+					{addLink === "/noadmin/courses/create" && stripeChargesEnabled ? (
 						<Link
 							href={{
 								pathname: addLink,
@@ -83,8 +89,7 @@ const DashboardCardHeaderMenu = ({
 					) : (
 						<></>
 					)}
-					{addLink === "/dashboard/memberships/create" &&
-					stripeChargesEnabled ? (
+					{addLink === "/noadmin/memberships/create" && stripeChargesEnabled ? (
 						<Link
 							href={{
 								pathname: addLink,
@@ -96,6 +101,32 @@ const DashboardCardHeaderMenu = ({
 						</Link>
 					) : (
 						<></>
+					)}
+					{isDirty && (
+						<>
+							<button
+								type="button"
+								className="btn btn-sm btn-success"
+								onClick={handleSave}
+								disabled={saving}
+							>
+								{saving ? (
+									<>
+										<span
+											className="spinner-border spinner-border-sm me-1"
+											role="status"
+											aria-hidden="true"
+										></span>
+										Saving...
+									</>
+								) : (
+									<>
+										<i className="bi bi-save me-1" />
+										Save order
+									</>
+								)}
+							</button>
+						</>
 					)}
 					{addLink !== "" && addLink !== undefined && addLink !== null && (
 						<Link
@@ -108,11 +139,35 @@ const DashboardCardHeaderMenu = ({
 							Add new
 						</Link>
 					)}
+					{handleAllUsageCountEnabled && (
+						<button
+							type="button"
+							className="btn btn-secondary btn-sm"
+							onClick={() => handleAllUsageCount()}
+							disabled={countingAll}
+						>
+							{countingAll ? (
+								<>
+									<span
+										className="spinner-border spinner-border-sm me-1"
+										aria-hidden="true"
+									/>
+									Counting...
+								</>
+							) : (
+								<>Count&nbsp;docs</>
+							)}
+						</button>
+					)}
 					{handleTrashAllFunction !== "" && (
 						<TrashAllModal action={handleTrashAllFunction} />
 					)}
 					{handleDeleteAllFunction !== "" && (
-						<DeleteAllModal action={handleDeleteAllFunction} />
+						<DeleteAllModal
+							action={handleDeleteAllFunction}
+							classList="btn-danger"
+							text="Delete all permanently"
+						/>
 					)}
 				</div>
 			</div>

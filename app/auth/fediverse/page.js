@@ -43,21 +43,23 @@ const Fediverse = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<div className="card mb-4">
-									<div className="card-header">
-										Connect&nbsp;Your&nbsp;Account&nbsp;to&nbsp;the&nbsp;Fediverse
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
+										<div className="card-header">
+											Connect&nbsp;Your&nbsp;Account&nbsp;to&nbsp;the&nbsp;Fediverse
+										</div>
+										<div className="card-body">
+											<ConnectFediverseForm auth={auth} />
+										</div>
 									</div>
-									<div className="card-body">
-										<ConnectFediverseForm auth={auth} />
-									</div>
-								</div>
-							</Globalcontent>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

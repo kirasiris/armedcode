@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-	deleteAuthTokenOnServer,
-	fetchurl,
-	getAPITokenOnServer,
-} from "@/helpers/fetchurl";
+import { fetchurl, getAPITokenOnServer } from "@/helpers/setTokenOnServer";
 import Header from "@/layout/api/header";
 import TabMenu from "@/layout/api/tabmenu";
 import ErrorPage from "@/layout/errorpage";
 import YourApiKey from "@/components/api/yourapikey";
+import LogoutButton from "@/components/global/logoutbutton";
 import JsonResponses from "@/components/global/jsonresponses";
 import List from "@/components/memberships/list";
 import { buildMetadata } from "@/helpers/metadata";
@@ -216,11 +213,7 @@ const ApiIndex = async ({ params, searchParams }) => {
 												</li>
 											</ol>
 											{auth?.data?.isOnline ? (
-												<form action={deleteAuthTokenOnServer}>
-													<button className="btn btn-light btn-sm">
-														Log Out
-													</button>
-												</form>
+												<LogoutButton />
 											) : (
 												<a
 													href={`${process.env.NEXT_PUBLIC_FOUNDER_WEBSITE_URL}auth/login?returnpage=${process.env.NEXT_PUBLIC_WEBSITE_URL}/api`}

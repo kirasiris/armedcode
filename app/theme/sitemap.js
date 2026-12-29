@@ -1,10 +1,10 @@
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 
 const Sitemap = async () => {
 	const allThemes = await fetchurl(
 		`/global/themes?limit=10&postType=theme&status=published`,
 		"GET",
-		"no-cache"
+		"no-cache",
 	);
 
 	const themes = allThemes.data.map((doc) => {

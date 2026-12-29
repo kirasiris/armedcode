@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import List from "@/components/cart/dblist";
 import ErrorPage from "@/layout/errorpage";
 import { buildMetadata } from "@/helpers/metadata";

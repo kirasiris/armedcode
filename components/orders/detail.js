@@ -41,6 +41,30 @@ const REFUND_NOTICE = {
 	},
 };
 
+/**
+ * Who the buyer bought this line from.
+ *
+ * The shop front if the seller trades as one, otherwise the account that
+ * listed it. An order can carry two sellers' goods, so it belongs on the line
+ * rather than on the order. Lines sold before sellers were recorded have
+ * neither, and say nothing at all rather than "unknown"
+ */
+const soldBy = (item = {}) => {
+	const company = item?.company;
+	const seller = item?.seller;
+	const name = company?.title || seller?.username || seller?.name || "";
+
+	if (!name) return null;
+
+	return {
+		name,
+		href:
+			company?._id && company?.slug
+				? `/company/${company._id}/${company.slug}`
+				: "",
+	};
+};
+
 const AddressBlock = ({ title = "", address = null }) => {
 	if (!address?.line1) return null;
 
@@ -160,43 +184,61 @@ const OrderDetail = ({
 				</p>
 
 				<ul className="list-group list-group-flush mb-4">
-					{(object?.items || []).map((item, index) => (
-						<li
-							key={`${item?.resourceId?._id || item?.resourceId || index}`}
-							className="list-group-item bg-black text-bg-dark my-border-color d-flex justify-content-between gap-3"
-						>
-							<span>
-								{item?.resourceId?.slug && item?.resourceId?._id ? (
-									<Link
-										href={`/store/${item.resourceId._id}/${item.resourceId.slug}`}
-										className="text-white"
-									>
-										{item?.title}
-									</Link>
-								) : (
-									item?.title
-								)}
-								<span className="text-secondary">&nbsp;x{item?.quantity}</span>
-								{item?.refundedQuantity > 0 && (
-									<span className="badge bg-warning text-dark ms-2">
-										{item.refundedQuantity}&nbsp;refunded
+					{(object?.items || []).map((item, index) => {
+						const seller = soldBy(item);
+
+						return (
+							<li
+								key={`${item?.resourceId?._id || item?.resourceId || index}`}
+								className="list-group-item bg-black text-bg-dark my-border-color d-flex justify-content-between gap-3"
+							>
+								<span>
+									{item?.resourceId?.slug && item?.resourceId?._id ? (
+										<Link
+											href={`/store/${item.resourceId._id}/${item.resourceId.slug}`}
+											className="text-white"
+										>
+											{item?.title}
+										</Link>
+									) : (
+										item?.title
+									)}
+									<span className="text-secondary">
+										&nbsp;x{item?.quantity}
 									</span>
-								)}
-							</span>
-							<span className="text-nowrap">
-								{item?.amount?.inHumanFormat ||
-									stripeCurrencyFormatter(item?.amount?.inCentsFormat || 0)}
-								{item?.refundedInCents > 0 && (
-									<span className="text-secondary d-block small">
-										-
-										{item?.refundedAmount?.inHumanFormat ||
-											stripeCurrencyFormatter(item.refundedInCents)}
-										&nbsp;back
-									</span>
-								)}
-							</span>
-						</li>
-					))}
+									{item?.refundedQuantity > 0 && (
+										<span className="badge bg-warning text-dark ms-2">
+											{item.refundedQuantity}&nbsp;refunded
+										</span>
+									)}
+									{seller && (
+										<span className="text-secondary d-block small">
+											Sold&nbsp;by&nbsp;
+											{seller.href ? (
+												<Link href={seller.href} className="link-light">
+													{seller.name}
+												</Link>
+											) : (
+												seller.name
+											)}
+										</span>
+									)}
+								</span>
+								<span className="text-nowrap">
+									{item?.amount?.inHumanFormat ||
+										stripeCurrencyFormatter(item?.amount?.inCentsFormat || 0)}
+									{item?.refundedInCents > 0 && (
+										<span className="text-secondary d-block small">
+											-
+											{item?.refundedAmount?.inHumanFormat ||
+												stripeCurrencyFormatter(item.refundedInCents)}
+											&nbsp;back
+										</span>
+									)}
+								</span>
+							</li>
+						);
+					})}
 				</ul>
 
 				<div className="row">

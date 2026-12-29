@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { isFailure } from "@/helpers/actionhelpers";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { isFailure } from "@/helpers/filemanagerhelpers";
 
 export function useIsMounted() {
 	const isMountedRef = useRef(false);
@@ -71,6 +71,72 @@ export const runWithFeedback = async (rowRef, handler, object) => {
 	}
 	return res;
 };
+
+const LEAVE_MS = 320;
+const ENTER_MS = 360;
+
+const openRowFrame = (node) => {
+	const { paddingTop, paddingBottom, borderBottomWidth } =
+		getComputedStyle(node);
+	return {
+		opacity: 1,
+		transform: "translateX(0)",
+		height: `${node.offsetHeight}px`,
+		paddingTop,
+		paddingBottom,
+		borderBottomWidth,
+	};
+};
+
+const closedRowFrame = (offsetX) => ({
+	opacity: 0,
+	transform: `translateX(${offsetX})`,
+	height: "0px",
+	paddingTop: "0px",
+	paddingBottom: "0px",
+	borderBottomWidth: "0px",
+});
+
+export function useRowMotion(
+	ref,
+	{ id, leaving = false, entering = false, onLeft, onEntered },
+) {
+	useEffect(() => {
+		const node = ref.current;
+		if (!leaving || !node) return;
+		if (!node.animate || prefersReducedMotion()) {
+			onLeft?.(id);
+			return;
+		}
+		const animation = node.animate(
+			[openRowFrame(node), closedRowFrame("1.5rem")],
+			{ duration: LEAVE_MS, easing: "ease-in", fill: "forwards" },
+		);
+		animation.finished.then(
+			() => onLeft?.(id),
+			() => {},
+		);
+		return () => animation.cancel();
+	}, [ref, id, leaving, onLeft]);
+
+	useLayoutEffect(() => {
+		const node = ref.current;
+		if (!entering || !node) return;
+		if (!node.animate || prefersReducedMotion()) {
+			onEntered?.(id);
+			return;
+		}
+		const animation = node.animate(
+			[closedRowFrame("-1.5rem"), openRowFrame(node)],
+			{ duration: ENTER_MS, easing: "ease-out" },
+		);
+		animation.finished.then(
+			() => onEntered?.(id),
+			() => {},
+		);
+		return () => animation.cancel();
+	}, [ref, id, entering, onEntered]);
+}
 
 export function useConfirmAction({ action, failText, onSuccess, onDone }) {
 	const isMountedRef = useIsMounted();

@@ -54,53 +54,55 @@ const UpdateDeleteAccount = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<div className="card">
-									<div className="card-header text-bg-danger text-uppercase">
-										THIS&nbsp;CAN&nbsp;NOT&nbsp;BE&nbsp;UNDONE!
-									</div>
-									<div className="card-body">
-										<form action={deleteMyAccount}>
-											<label htmlFor="email" className="form-label">
-												Please&nbsp;enter&nbsp;your&nbsp;email&nbsp;as&nbsp;shown&nbsp;in&nbsp;the&nbsp;placeholder!
-											</label>
-											<input
-												id="email"
-												name="email"
-												type="email"
-												className="form-control mb-3"
-												placeholder={`${auth.data.email}`}
-											/>
-											{auth.data.twoFactorTokenEnabled && (
-												<div className="form-group">
-													<label htmlFor="token" className="form-label">
-														Token
-													</label>
-													<div className="input-group">
-														<input
-															id="token"
-															name="token"
-															type="text"
-															className="form-control mb-3"
-															placeholder="012 345"
-															required
-														/>
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark">
+										<div className="card-header text-bg-danger text-uppercase">
+											THIS&nbsp;CAN&nbsp;NOT&nbsp;BE&nbsp;UNDONE!
+										</div>
+										<div className="card-body">
+											<form action={deleteMyAccount}>
+												<label htmlFor="email" className="form-label">
+													Please&nbsp;enter&nbsp;your&nbsp;email&nbsp;as&nbsp;shown&nbsp;in&nbsp;the&nbsp;placeholder!
+												</label>
+												<input
+													id="email"
+													name="email"
+													type="email"
+													className="form-control text-bg-dark mb-3"
+													placeholder={`${auth.data.email}`}
+												/>
+												{auth.data.twoFactorTokenEnabled && (
+													<div className="form-group">
+														<label htmlFor="token" className="form-label">
+															Token
+														</label>
+														<div className="input-group">
+															<input
+																id="token"
+																name="token"
+																type="text"
+																className="form-control text-bg-dark mb-3"
+																placeholder="012 345"
+																required
+															/>
+														</div>
 													</div>
-												</div>
-											)}
-											<FormButtons />
-										</form>
+												)}
+												<FormButtons />
+											</form>
+										</div>
+										<div className="card-footer text-bg-danger text-uppercase">
+											If&nbsp;for&nbsp;some&nbsp;reason&nbsp;the&nbsp;email&nbsp;shown&nbsp;above&nbsp;does&nbsp;not&nbsp;match&nbsp;with&nbsp;yours,&nbsp;please&nbsp;close&nbsp;the&nbsp;session&nbsp;and&nbsp;exit&nbsp;this&nbsp;webpage
+										</div>
 									</div>
-									<div className="card-footer text-bg-danger text-uppercase">
-										If&nbsp;for&nbsp;some&nbsp;reason&nbsp;the&nbsp;email&nbsp;shown&nbsp;above&nbsp;does&nbsp;not&nbsp;match&nbsp;with&nbsp;yours,&nbsp;please&nbsp;close&nbsp;the&nbsp;session&nbsp;and&nbsp;exit&nbsp;this&nbsp;webpage
-									</div>
-								</div>
-							</Globalcontent>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

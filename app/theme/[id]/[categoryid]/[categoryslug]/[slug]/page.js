@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import showdown from "showdown";
 import base64 from "base-64";
 import Loading from "@/app/theme/loading";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import Globalcontent from "@/layout/content";
 import ErrorPage from "@/layout/errorpage";
 import ParseHtml from "@/layout/parseHtml";

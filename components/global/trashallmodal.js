@@ -5,19 +5,15 @@ import { useConfirmAction } from "@/components/global/actionfeedback";
 
 const TrashAllModal = ({
 	action = () => {},
-	classList = "btn-warning",
-	text = "Trash all",
-	message = "You are about to send everything from this collection to the trash!",
+	classList = "btn-dark",
 	disabled = false,
-	onTrashed = () => {},
 }) => {
 	const titleId = useId();
 
 	const { show, pending, error, bodyRef, open, close, confirm, handleExited } =
 		useConfirmAction({
-			action: () => action(),
-			failText: "Could not trash everything. Please try again.",
-			onDone: onTrashed,
+			action,
+			failText: "Could not move everything to the trash. Please try again.",
 		});
 
 	return (
@@ -28,16 +24,16 @@ const TrashAllModal = ({
 				onClick={open}
 				disabled={disabled}
 			>
-				{text}
+				Trash all
 			</button>
 			<Modal
 				show={show}
 				onHide={close}
 				onExited={handleExited}
+				size={`xl`}
 				backdrop={pending ? "static" : true}
 				keyboard={!pending}
 				animation={true}
-				size={`sm`}
 				aria-labelledby={titleId}
 			>
 				<Modal.Header closeButton>
@@ -46,7 +42,7 @@ const TrashAllModal = ({
 					</div>
 				</Modal.Header>
 				<div className="modal-body" ref={bodyRef}>
-					{message}
+					You are about to move everything to trash!
 					{error && (
 						<div
 							className="alert alert-danger py-2 px-3 mt-3 mb-0 small"

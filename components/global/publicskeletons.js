@@ -191,7 +191,10 @@ export const ChangelogSkeleton = ({ count = 10 }) => {
 	return (
 		<>
 			<LoadingStatus text="Loading changelogs..." />
-			<div className="card overflow-hidden mb-4 placeholder-glow" aria-hidden="true">
+			<div
+				className="card overflow-hidden mb-4 placeholder-glow"
+				aria-hidden="true"
+			>
 				<h2
 					className="mb-0 px-3 py-2 bg-body-tertiary border-bottom text-uppercase fw-semibold"
 					style={{ fontSize: "0.75rem", letterSpacing: "0.08em" }}
@@ -229,7 +232,10 @@ export const ChangelogSkeleton = ({ count = 10 }) => {
 									<ul className="list-inline mb-2">
 										<li className="list-inline-item">
 											<span className="badge rounded-pill border">
-												<span className="placeholder" style={{ width: "5.5rem" }} />
+												<span
+													className="placeholder"
+													style={{ width: "5.5rem" }}
+												/>
 											</span>
 										</li>
 									</ul>
@@ -612,7 +618,10 @@ export const CourseReadPageSkeleton = ({ rows = 6 }) => {
 					<span className="placeholder col-6" />
 				</p>
 				<p>
-					<span className="badge bg-dark placeholder me-1" style={{ width: "5rem" }}>
+					<span
+						className="badge bg-dark placeholder me-1"
+						style={{ width: "5rem" }}
+					>
 						&nbsp;
 					</span>
 					<span className="badge bg-dark placeholder" style={{ width: "6rem" }}>
@@ -644,7 +653,9 @@ export const CourseReadPageSkeleton = ({ rows = 6 }) => {
 										<li key={index} className="list-group-item">
 											<span
 												className="placeholder"
-												style={{ width: FORUM_WIDTHS[index % FORUM_WIDTHS.length] }}
+												style={{
+													width: FORUM_WIDTHS[index % FORUM_WIDTHS.length],
+												}}
 											/>
 										</li>
 									))}

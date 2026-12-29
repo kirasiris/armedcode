@@ -1,8 +1,11 @@
 "use client";
-import { useId } from "react";
+import { useId, useState } from "react";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import { useConfirmAction } from "@/components/global/actionfeedback";
+import ForceDeleteSwitch, {
+	asksForForce,
+} from "@/components/global/forcedeleteswitch";
 
 const DeleteModal = ({
 	id = null,
@@ -20,8 +23,10 @@ const DeleteModal = ({
 	itemTitle = ``,
 	disabled = false,
 	onDeleted = () => {},
+	allowForce = true,
 }) => {
 	const titleId = useId();
+	const [force, setForce] = useState(false);
 
 	const runFollowUp = () => {
 		if (typeof action2 !== `function`) return;
@@ -34,7 +39,7 @@ const DeleteModal = ({
 
 	const { show, pending, error, bodyRef, open, close, confirm, handleExited } =
 		useConfirmAction({
-			action: () => action(id, sId),
+			action: () => action(id, sId, { force: allowForce && force }),
 			failText: "Could not delete it. Please try again.",
 			onSuccess: () => {
 				runFollowUp();
@@ -45,12 +50,22 @@ const DeleteModal = ({
 			onDone: onDeleted,
 		});
 
+	const openModal = () => {
+		setForce(false);
+		open();
+	};
+
+	const handleModalExited = () => {
+		setForce(false);
+		handleExited();
+	};
+
 	return (
 		<>
 			<Button
 				variant={`danger`}
 				size={size}
-				onClick={open}
+				onClick={openModal}
 				data-target={`deleteModal#${id}`}
 				as={as}
 				className={classStr}
@@ -59,18 +74,13 @@ const DeleteModal = ({
 				{displayText ? (
 					"Delete"
 				) : (
-					<>
-						<i className={`fas fa-trash-alt`} aria-hidden />
-						<span className="visually-hidden">
-							Delete {itemTitle || "this item"}
-						</span>
-					</>
+					<i className={`fas fa-trash-alt`} aria-hidden />
 				)}
 			</Button>
 			<Modal
 				show={show}
 				onHide={close}
-				onExited={handleExited}
+				onExited={handleModalExited}
 				backdrop={pending ? "static" : true}
 				keyboard={!pending}
 				animation={true}
@@ -86,10 +96,18 @@ const DeleteModal = ({
 				<div className="modal-body" ref={bodyRef}>
 					{itemTitle ? (
 						<>
-							<strong>{itemTitle}</strong> will be removed permanently.
+							<strong>{itemTitle}</strong> will be deleted permanently.
 						</>
 					) : (
 						id
+					)}
+					{allowForce && (
+						<ForceDeleteSwitch
+							checked={force}
+							onChange={setForce}
+							disabled={pending}
+							help="Detaches it from every document that still references it, then deletes it."
+						/>
 					)}
 					{error && (
 						<div
@@ -97,6 +115,11 @@ const DeleteModal = ({
 							role="alert"
 						>
 							{error}
+							{allowForce && !force && asksForForce(error) && (
+								<div className="mt-1">
+									Turn on <strong>Force delete</strong>, then try again.
+								</div>
+							)}
 						</div>
 					)}
 				</div>

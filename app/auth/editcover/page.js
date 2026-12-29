@@ -66,48 +66,50 @@ const UpdateCover = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<div className="card mb-3">
-									<div className="card-header">
-										<div className="float-start">
-											<p className="m-1">Edit&nbsp;Cover</p>
-										</div>
-										<div className="float-end">
-											<div className="btn-group">
-												<Link
-													href="/auth/uploadpicture"
-													className="btn btn-secondary btn-sm"
-												>
-													Take a picture
-												</Link>
-												<Link
-													href="/auth/editavatar"
-													className="btn btn-secondary btn-sm"
-												>
-													Update avatar
-												</Link>
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark mb-3">
+										<div className="card-header">
+											<div className="float-start">
+												<p className="m-1">Edit&nbsp;Cover</p>
+											</div>
+											<div className="float-end">
+												<div className="btn-group">
+													<Link
+														href="/auth/uploadpicture"
+														className="btn btn-secondary btn-sm"
+													>
+														Take a picture
+													</Link>
+													<Link
+														href="/auth/editavatar"
+														className="btn btn-secondary btn-sm"
+													>
+														Update avatar
+													</Link>
+												</div>
 											</div>
 										</div>
+										<UpdateCoverForm auth={auth} />
 									</div>
-									<UpdateCoverForm auth={auth} />
-								</div>
-								<div className="card">
-									<div className="card-header">Previous&nbsp;Avatars</div>
-									<div className="card-body">
-										<MasonryLayout
-											setNewAvatar={setCover}
-											objects={files.data}
-											currentId={auth?.data?.files?.cover?._id}
-											label="Cover"
-										/>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark">
+										<div className="card-header">Previous&nbsp;Avatars</div>
+										<div className="card-body">
+											<MasonryLayout
+												setNewAvatar={setCover}
+												objects={files.data}
+												currentId={auth?.data?.files?.cover?._id}
+												label="Cover"
+											/>
+										</div>
 									</div>
-								</div>
-							</Globalcontent>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

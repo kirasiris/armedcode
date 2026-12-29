@@ -3,7 +3,7 @@ import ErrorPage from "@/layout/errorpage";
 import Header from "@/layout/header";
 import { buildMetadata } from "@/helpers/metadata";
 import RentClient from "@/components/realestates/rentclient";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import { getGlobalData } from "@/helpers/globalData";
 import { getMyPaymentMethods } from "@/helpers/storeapi";
 

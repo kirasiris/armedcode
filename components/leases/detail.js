@@ -134,228 +134,236 @@ const LeaseDetail = ({
 	};
 
 	return (
-		<div className="row">
-			<Globalcontent classList="col-lg-8">
-				{error && (
-					<div className="alert alert-danger" role="alert">
-						{error}
-					</div>
-				)}
+		<div className="container-fluid px-0">
+			<div className="row">
+				<Globalcontent classList="col-lg-8">
+					{error && (
+						<div className="alert alert-danger" role="alert">
+							{error}
+						</div>
+					)}
 
-				{lease?.status === "past_due" && (
-					<div className="alert alert-danger" role="alert">
-						{lease?.lastPaymentError ||
-							"The last rent payment did not go through. Switch to another card and it will be tried again."}
-					</div>
-				)}
+					{lease?.status === "past_due" && (
+						<div className="alert alert-danger" role="alert">
+							{lease?.lastPaymentError ||
+								"The last rent payment did not go through. Switch to another card and it will be tried again."}
+						</div>
+					)}
 
-				{lease?.cancelAtPeriodEnd && lease?.currentPeriodEnd && (
-					<div className="alert alert-warning" role="alert">
-						This lease ends on&nbsp;
-						<LocalDate value={lease.currentPeriodEnd} />. No further rent is
-						taken after that.
-					</div>
-				)}
+					{lease?.cancelAtPeriodEnd && lease?.currentPeriodEnd && (
+						<div className="alert alert-warning" role="alert">
+							This lease ends on&nbsp;
+							<LocalDate value={lease.currentPeriodEnd} />. No further rent is
+							taken after that.
+						</div>
+					)}
 
-				<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
-					<div className="card-header">
-						Card&nbsp;the&nbsp;rent&nbsp;comes&nbsp;from
-					</div>
-					<div className="card-body">
-						<CardsOnFile
-							initialCards={savedCards}
-							initialDefaultId={defaultPaymentMethodId}
-							selectedId={selectedId}
-							onSelect={setSelectedId}
-							onCardsChange={handleCardsChange}
-							disabled={Boolean(busy)}
-						/>
-						{cardChanged && (
-							<button
-								type="button"
-								className="btn btn-light btn-sm text-uppercase mt-3"
-								onClick={changeCard}
-								disabled={Boolean(busy)}
-							>
-								{busy === "card" ? "Switching..." : "Charge rent to this card"}
-							</button>
-						)}
-					</div>
-				</div>
-
-				<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
-					<div className="card-header">Rent&nbsp;paid</div>
-					<div className="card-body">
-						{payments.length > 0 ? (
-							<ul className="list-unstyled mb-0">
-								{payments.map((payment) => (
-									<li
-										key={payment.stripeInvoiceId || payment._id}
-										className="d-flex flex-wrap gap-2 justify-content-between border-bottom my-border-color py-2"
-									>
-										<span>
-											<LocalDate value={payment.paidAt || payment.createdAt} />
-											{payment.status === "failed" && (
-												<>
-													<br />
-													<span className="text-danger small">
-														{payment.failureMessage || "Payment failed"}
-													</span>
-												</>
-											)}
-										</span>
-										<span className="text-nowrap">
-											{stripeCurrencyFormatter(payment.amountInCents)}
-											<span
-												className={`badge ms-2 ${
-													payment.status === "paid" ? "bg-success" : "bg-danger"
-												}`}
-											>
-												{payment.status}
-											</span>
-										</span>
-									</li>
-								))}
-							</ul>
-						) : (
-							<p className="text-secondary mb-0">No rent has been taken yet.</p>
-						)}
-					</div>
-				</div>
-
-				{lease?.isLive && (
-					<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
-						<div className="card-header">Ending&nbsp;this&nbsp;lease</div>
+					<div className="card border border-1 mb-4">
+						<div className="card-header">
+							Card&nbsp;the&nbsp;rent&nbsp;comes&nbsp;from
+						</div>
 						<div className="card-body">
-							{lease?.cancelAtPeriodEnd ? (
-								<>
-									<p className="text-secondary">
-										You have handed this property back. Changing your mind keeps
-										the lease, and the rent, running as before.
-									</p>
-									<button
-										type="button"
-										className="btn btn-light btn-sm text-uppercase"
-										onClick={resume}
-										disabled={Boolean(busy)}
-									>
-										{busy === "resume" ? "Keeping..." : "Keep renting"}
-									</button>
-								</>
-							) : confirmingCancel ? (
-								<>
-									<p className="text-secondary">
-										You keep the property until the month you have already paid
-										for is up, and no rent is taken after that.
-									</p>
-									<label htmlFor="reason" className="form-label">
-										Why are you leaving? Optional
-									</label>
-									<textarea
-										id="reason"
-										className="form-control mb-3"
-										rows={3}
-										maxLength={500}
-										value={reason}
-										onChange={(e) => setReason(e.target.value)}
-										disabled={Boolean(busy)}
-									/>
-									<div className="d-flex flex-wrap gap-2">
-										<button
-											type="button"
-											className="btn btn-danger btn-sm text-uppercase"
-											onClick={cancel}
-											disabled={Boolean(busy)}
-										>
-											{busy === "cancel" ? "Ending..." : "End the lease"}
-										</button>
-										<button
-											type="button"
-											className="btn btn-secondary btn-sm text-uppercase"
-											onClick={() => setConfirmingCancel(false)}
-											disabled={Boolean(busy)}
-										>
-											Keep it
-										</button>
-									</div>
-								</>
-							) : (
+							<CardsOnFile
+								initialCards={savedCards}
+								initialDefaultId={defaultPaymentMethodId}
+								selectedId={selectedId}
+								onSelect={setSelectedId}
+								onCardsChange={handleCardsChange}
+								disabled={Boolean(busy)}
+							/>
+							{cardChanged && (
 								<button
 									type="button"
-									className="btn btn-secondary btn-sm text-uppercase"
-									onClick={() => setConfirmingCancel(true)}
+									className="btn btn-light btn-sm text-uppercase mt-3"
+									onClick={changeCard}
 									disabled={Boolean(busy)}
 								>
-									Hand the property back
+									{busy === "card"
+										? "Switching..."
+										: "Charge rent to this card"}
 								</button>
 							)}
 						</div>
 					</div>
-				)}
-			</Globalcontent>
 
-			<Globalsidebar>
-				<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
-					<div className="card-body">
-						<span className={`badge ${badge.tone} mb-3`}>{badge.label}</span>
-						<ul className="list-unstyled mb-0">
-							<Row label="Rent">
-								{lease?.summary?.rent?.inHumanFormat}&nbsp;/&nbsp;month
-							</Row>
-							<Row label="Deposit">
-								{lease?.summary?.deposit?.inCentsFormat > 0
-									? lease.summary.deposit.inHumanFormat
-									: "None"}
-							</Row>
-							<Row label="Term">
-								{lease?.leaseTermMonths > 0
-									? `${lease.leaseTermMonths} months`
-									: "Month to month"}
-							</Row>
-							<Row label="Started">
-								<LocalDate value={lease?.startsAt || lease?.createdAt} />
-							</Row>
-							{lease?.nextPaymentAt && (
-								<Row label="Next rent">
-									<LocalDate value={lease.nextPaymentAt} />
-								</Row>
+					<div className="card border border-1 mb-4">
+						<div className="card-header">Rent&nbsp;paid</div>
+						<div className="card-body">
+							{payments.length > 0 ? (
+								<ul className="list-unstyled mb-0">
+									{payments.map((payment) => (
+										<li
+											key={payment.stripeInvoiceId || payment._id}
+											className="d-flex flex-wrap gap-2 justify-content-between border-bottom py-2"
+										>
+											<span>
+												<LocalDate
+													value={payment.paidAt || payment.createdAt}
+												/>
+												{payment.status === "failed" && (
+													<>
+														<br />
+														<span className="text-danger small">
+															{payment.failureMessage || "Payment failed"}
+														</span>
+													</>
+												)}
+											</span>
+											<span className="text-nowrap">
+												{stripeCurrencyFormatter(payment.amountInCents)}
+												<span
+													className={`badge ms-2 ${
+														payment.status === "paid"
+															? "bg-success"
+															: "bg-danger"
+													}`}
+												>
+													{payment.status}
+												</span>
+											</span>
+										</li>
+									))}
+								</ul>
+							) : (
+								<p className="mb-0">No rent has been taken yet.</p>
 							)}
-							<Row label="Paid so far">
-								{lease?.summary?.totalPaid?.inHumanFormat}
-							</Row>
-							<Row label="Payments">{lease?.paymentCount || 0}</Row>
-						</ul>
+						</div>
 					</div>
-				</div>
 
-				<div className="card border border-1 my-border-color bg-black text-bg-dark mb-4">
-					<div className="card-body d-grid gap-2">
-						{lease?.resourceId?._id && (
+					{lease?.isLive && (
+						<div className="card border border-1 mb-4">
+							<div className="card-header">Ending&nbsp;this&nbsp;lease</div>
+							<div className="card-body">
+								{lease?.cancelAtPeriodEnd ? (
+									<>
+										<p>
+											You have handed this property back. Changing your mind
+											keeps the lease, and the rent, running as before.
+										</p>
+										<button
+											type="button"
+											className="btn btn-light btn-sm text-uppercase"
+											onClick={resume}
+											disabled={Boolean(busy)}
+										>
+											{busy === "resume" ? "Keeping..." : "Keep renting"}
+										</button>
+									</>
+								) : confirmingCancel ? (
+									<>
+										<p>
+											You keep the property until the month you have already
+											paid for is up, and no rent is taken after that.
+										</p>
+										<label htmlFor="reason" className="form-label">
+											Why are you leaving? Optional
+										</label>
+										<textarea
+											id="reason"
+											className="form-control mb-3"
+											rows={3}
+											maxLength={500}
+											value={reason}
+											onChange={(e) => setReason(e.target.value)}
+											disabled={Boolean(busy)}
+										/>
+										<div className="d-flex flex-wrap gap-2">
+											<button
+												type="button"
+												className="btn btn-danger btn-sm text-uppercase"
+												onClick={cancel}
+												disabled={Boolean(busy)}
+											>
+												{busy === "cancel" ? "Ending..." : "End the lease"}
+											</button>
+											<button
+												type="button"
+												className="btn btn-secondary btn-sm text-uppercase"
+												onClick={() => setConfirmingCancel(false)}
+												disabled={Boolean(busy)}
+											>
+												Keep it
+											</button>
+										</div>
+									</>
+								) : (
+									<button
+										type="button"
+										className="btn btn-secondary btn-sm text-uppercase"
+										onClick={() => setConfirmingCancel(true)}
+										disabled={Boolean(busy)}
+									>
+										Hand the property back
+									</button>
+								)}
+							</div>
+						</div>
+					)}
+				</Globalcontent>
+
+				<Globalsidebar>
+					<div className="card border border-1 mb-4">
+						<div className="card-body">
+							<span className={`badge ${badge.tone} mb-3`}>{badge.label}</span>
+							<ul className="list-unstyled mb-0">
+								<Row label="Rent">
+									{lease?.summary?.rent?.inHumanFormat}&nbsp;/&nbsp;month
+								</Row>
+								<Row label="Deposit">
+									{lease?.summary?.deposit?.inCentsFormat > 0
+										? lease.summary.deposit.inHumanFormat
+										: "None"}
+								</Row>
+								<Row label="Term">
+									{lease?.leaseTermMonths > 0
+										? `${lease.leaseTermMonths} months`
+										: "Month to month"}
+								</Row>
+								<Row label="Started">
+									<LocalDate value={lease?.startsAt || lease?.createdAt} />
+								</Row>
+								{lease?.nextPaymentAt && (
+									<Row label="Next rent">
+										<LocalDate value={lease.nextPaymentAt} />
+									</Row>
+								)}
+								<Row label="Paid so far">
+									{lease?.summary?.totalPaid?.inHumanFormat}
+								</Row>
+								<Row label="Payments">{lease?.paymentCount || 0}</Row>
+							</ul>
+						</div>
+					</div>
+
+					<div className="card border border-1 mb-4">
+						<div className="card-body d-grid gap-2">
+							{lease?.resourceId?._id && (
+								<Link
+									href={`/realestate/${lease.resourceId._id}/${lease.resourceId.slug}`}
+									className="btn btn-secondary btn-sm text-uppercase"
+								>
+									View the listing
+								</Link>
+							)}
 							<Link
-								href={`/realestate/${lease.resourceId._id}/${lease.resourceId.slug}`}
+								href={basePath}
 								className="btn btn-secondary btn-sm text-uppercase"
 							>
-								View the listing
+								All my leases
 							</Link>
-						)}
-						<Link
-							href={basePath}
-							className="btn btn-secondary btn-sm text-uppercase"
-						>
-							All my leases
-						</Link>
-						<Link
-							href={{
-								pathname: `/dashboard/invoices`,
-								query: { lease: lease?._id },
-							}}
-							className="btn btn-secondary btn-sm text-uppercase"
-						>
-							Rent invoices
-						</Link>
+							<Link
+								href={{
+									pathname: `/dashboard/invoices`,
+									query: { lease: lease?._id },
+								}}
+								className="btn btn-secondary btn-sm text-uppercase"
+							>
+								Rent invoices
+							</Link>
+						</div>
 					</div>
-				</div>
-			</Globalsidebar>
+				</Globalsidebar>
+			</div>
 		</div>
 	);
 };

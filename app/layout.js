@@ -5,6 +5,7 @@ import Script from "next/script";
 import Menu from "@/layout/menu";
 import Footer from "@/layout/footer";
 import AdBlockingRecovery from "@/components/global/adblockingrecovery";
+import AuthSync from "@/components/global/authsync";
 import { CartProvider } from "@/context/cartcontext";
 import { getGlobalData } from "@/helpers/globalData";
 import { BootstrapClient } from "@/helpers/bootstrapClient";
@@ -16,6 +17,8 @@ const RootLayout = async ({ children }) => {
 		<html lang="en">
 			{/* HEAD SHOULD NEVER BE WITHIN LAYOUT FILE AS IT WILL ALWAYS TRY TO FETCH INFORMATION FROM ITSELF UNLESS CHILD PAGES USE THEIR OWN LAYOUT FILES WHICH ARE NOT BEING USED */}
 			<body>
+				{/* Logging out in one tab logs out in every open tab */}
+				<AuthSync userId={auth?.data?._id} />
 				<CartProvider>
 					<Menu
 						auth={auth}

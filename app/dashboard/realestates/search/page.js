@@ -1,7 +1,8 @@
-import { revalidatePath } from "next/cache";
-import { fetchurl, getUserOnServer } from "@/helpers/fetchurl";
+import { Suspense } from "react";
+import { fetchurl, getUserOnServer } from "@/helpers/setTokenOnServer";
 import DashboardStatusesMenu from "@/components/dashboard/dashboardstatusesmenu";
-import List from "@/components/dashboard/realestates/list";
+import List from "@/components/nfabusiness/realestates/list";
+import { ListSkeleton } from "@/components/nfabusiness/skeletons";
 
 async function getRealEstates(params) {
 	const res = await fetchurl(
@@ -9,7 +10,7 @@ async function getRealEstates(params) {
 		"GET",
 		"no-cache",
 	);
-	return res;
+	return res instanceof Error ? { status: "error", message: res.message } : res;
 }
 
 const DashboardRealEstatesSearchIndex = async ({ params, searchParams }) => {
@@ -28,128 +29,44 @@ const DashboardRealEstatesSearchIndex = async ({ params, searchParams }) => {
 		`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
 	);
 
-	const draftIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/realestates/${id}/draftit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/realestates/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const publishIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/realestates/${id}/publishit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/realestates/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const trashIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/realestates/${id}/trashit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/realestates/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const scheduleIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/realestates/${id}/scheduleit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/realestates/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const handleDelete = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/realestates/${id}/permanently`,
-			"DELETE",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/realestates/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const handleTrashAll = async () => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/realestates/deleteall`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/realestates/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const handleDeleteAll = async () => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/realestates/deleteall/permanently`,
-			"DELETE",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/realestates/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
 	return (
-		<>
+		<div className="container-fluid px-0">
 			<DashboardStatusesMenu
 				allLink="/dashboard/realestates"
 				publishedLink="/dashboard/realestates/published"
 				draftLink="/dashboard/realestates/draft"
 				scheduledLink="/dashboard/realestates/scheduled"
 				trashedLink="/dashboard/realestates/trashed"
+				filledLink=""
 				categoriesLink=""
 				categoryType=""
+				pendingLink=""
+				fbiDeniedLink=""
+				acquiredLink=""
+				disposedLink=""
+				activatedLink=""
+				disactivatedLink=""
 			/>
 			<div className="card rounded-0">
-				<List
-					stripeChargesEnabled={auth?.userStripeChargesEnabled}
-					allLink="/dashboard/realestates"
-					pageText="Real Estates"
-					addLink="/dashboard/realestates/create"
-					searchOn="/dashboard/realestates"
-					searchedKeyword={keyword}
-					objects={realestates}
-					searchParams={awtdSearchParams}
-					handleDraft={draftIt}
-					handlePublish={publishIt}
-					handleTrash={trashIt}
-					handleSchedule={scheduleIt}
-					handleDelete={handleDelete}
-					handleTrashAllFunction={handleTrashAll}
-					handleDeleteAllFunction={handleDeleteAll}
-				/>
+				<Suspense
+					key={new URLSearchParams(awtdSearchParams).toString()}
+					fallback={<ListSkeleton section="realestates" rows={limit} />}
+				>
+					<List
+						stripeChargesEnabled={auth?.userStripeChargesEnabled}
+						allLink="/dashboard/realestates"
+						pageText="Real Estates"
+						addLink="/dashboard/realestates/create"
+						searchOn="/dashboard/realestates"
+						searchedKeyword={keyword}
+						objects={realestates}
+						searchParams={awtdSearchParams}
+						statusFilter=""
+						postType="realestate"
+					/>
+				</Suspense>
 			</div>
-		</>
+		</div>
 	);
 };
 

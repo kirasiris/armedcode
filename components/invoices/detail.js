@@ -46,57 +46,55 @@ const InvoiceDetail = ({ object = {}, orderHref = "" }) => {
 	};
 
 	return (
-		<section className="bg-black py-5 text-bg-dark">
-			<div className="container">
-				<div className="row">
-					<Globalcontent classList="col-lg-12">
-						<div className="border border-1 my-border-color rounded-1 p-4">
-							<InvoiceDocument object={object} />
-						</div>
-						<div className="d-flex flex-wrap gap-2 mt-3">
-							<button
-								type="button"
-								className="btn btn-light btn-sm text-uppercase"
-								onClick={() => window.print()}
-							>
-								Print it
-							</button>
-							<button
-								type="button"
-								className="btn btn-secondary btn-sm text-uppercase"
-								onClick={send}
-								disabled={sending || object?.status === "void"}
-							>
-								{sending ? (
-									<>
-										<span
-											className="spinner-border spinner-border-sm me-1"
-											aria-hidden="true"
-										/>
-										Sending...
-									</>
-								) : (
-									<>Email it to me</>
-								)}
-							</button>
-							{orderHref && (
-								<Link
-									href={orderHref}
-									className="btn btn-outline-light btn-sm text-uppercase"
-								>
-									The order
-								</Link>
+		<div className="container-fluid px-0">
+			<div className="row">
+				<Globalcontent classList="col-lg-12">
+					<div className="border border-1 my-border-color rounded-1 p-4">
+						<InvoiceDocument object={object} />
+					</div>
+					<div className="d-flex flex-wrap gap-2 mt-3">
+						<button
+							type="button"
+							className="btn btn-light btn-sm text-uppercase"
+							onClick={() => window.print()}
+						>
+							Print it
+						</button>
+						<button
+							type="button"
+							className="btn btn-secondary btn-sm text-uppercase"
+							onClick={send}
+							disabled={sending || object?.status === "void"}
+						>
+							{sending ? (
+								<>
+									<span
+										className="spinner-border spinner-border-sm me-1"
+										aria-hidden="true"
+									/>
+									Sending...
+								</>
+							) : (
+								<>Email it to me</>
 							)}
-						</div>
-						{sentAt && (
-							<p className="text-secondary small mt-2 mb-0">
-								Last emailed to {object?.email}
-							</p>
+						</button>
+						{orderHref && (
+							<Link
+								href={orderHref}
+								className="btn btn-outline-light btn-sm text-uppercase"
+							>
+								The order
+							</Link>
 						)}
-					</Globalcontent>
-				</div>
+					</div>
+					{sentAt && (
+						<p className="text-secondary small mt-2 mb-0">
+							Last emailed to {object?.email}
+						</p>
+					)}
+				</Globalcontent>
 			</div>
-		</section>
+		</div>
 	);
 };
 

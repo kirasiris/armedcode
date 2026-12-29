@@ -7,7 +7,7 @@ import {
 } from "befree-utilities";
 import Loading from "@/app/realestate/loading";
 import ParseHtml from "@/layout/parseHtml";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import Globalcontent from "@/layout/content";
 import { buildMetadata } from "@/helpers/metadata";
 import Map from "@/components/global/map";

@@ -1,15 +1,15 @@
-import { revalidatePath } from "next/cache";
-import { fetchurl, getUserOnServer } from "@/helpers/fetchurl";
+import { Suspense } from "react";
+import { fetchurl, getUserOnServer } from "@/helpers/setTokenOnServer";
 import DashboardStatusesMenu from "@/components/dashboard/dashboardstatusesmenu";
-import List from "@/components/dashboard/companies/list";
+import List from "@/components/nfabusiness/companies/list";
+import { ListSkeleton } from "@/components/nfabusiness/skeletons";
 
 async function getCompanies(params) {
 	const res = await fetchurl(`/global/companies${params}`, "GET", "no-cache");
-	return res;
+	return res instanceof Error ? { status: "error", message: res.message } : res;
 }
 
 const DashboardCompaniesSearchIndex = async ({ params, searchParams }) => {
-	const awtdParams = await params;
 	const awtdSearchParams = await searchParams;
 	const keyword = awtdSearchParams.keyword || "";
 	const page = awtdSearchParams.page || 1;
@@ -24,108 +24,43 @@ const DashboardCompaniesSearchIndex = async ({ params, searchParams }) => {
 		`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
 	);
 
-	const draftIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(`/protected/companies/${id}/draftit`, "PUT", "no-cache");
-		revalidatePath(
-			`/dashboard/companies/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const publishIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(`/protected/companies/${id}/publishit`, "PUT", "no-cache");
-		revalidatePath(
-			`/dashboard/companies/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const trashIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(`/protected/companies/${id}/trashit`, "PUT", "no-cache");
-		revalidatePath(
-			`/dashboard/companies/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const scheduleIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(`/protected/companies/${id}/scheduleit`, "PUT", "no-cache");
-		revalidatePath(
-			`/dashboard/companies/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const handleDelete = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/companies/${id}/permanently`,
-			"DELETE",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/companies/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const handleTrashAll = async () => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(`/protected/companies/deleteall`, "PUT", "no-cache");
-		revalidatePath(
-			`/dashboard/companies/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
-	const handleDeleteAll = async () => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/companies/deleteall/permanently`,
-			"DELETE",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/companies/search?page=${page}&limit=${limit}&sort=${sort}${keywordQuery}`,
-		);
-	};
-
 	return (
-		<>
+		<div className="container-fluid px-0">
 			<DashboardStatusesMenu
 				allLink="/dashboard/companies"
 				publishedLink="/dashboard/companies/published"
 				draftLink="/dashboard/companies/draft"
 				scheduledLink="/dashboard/companies/scheduled"
 				trashedLink="/dashboard/companies/trashed"
+				filledLink=""
 				categoriesLink=""
 				categoryType=""
+				pendingLink=""
+				fbiDeniedLink=""
+				acquiredLink=""
+				disposedLink=""
+				activatedLink=""
+				disactivatedLink=""
 			/>
 			<div className="card rounded-0">
-				<List
-					stripeChargesEnabled={auth?.userStripeChargesEnabled}
-					allLink="/dashboard/companies"
-					pageText="Companies"
-					addLink="/dashboard/companies/create"
-					searchOn="/dashboard/companies"
-					searchedKeyword={keyword}
-					objects={companies}
-					searchParams={awtdSearchParams}
-					handleDraft={draftIt}
-					handlePublish={publishIt}
-					handleTrash={trashIt}
-					handleSchedule={scheduleIt}
-					handleDelete={handleDelete}
-					handleTrashAllFunction={handleTrashAll}
-					handleDeleteAllFunction={handleDeleteAll}
-				/>
+				<Suspense
+					key={new URLSearchParams(awtdSearchParams).toString()}
+					fallback={<ListSkeleton section="companies" rows={limit} />}
+				>
+					<List
+						stripeChargesEnabled={auth?.userStripeChargesEnabled}
+						allLink="/dashboard/companies"
+						pageText="Companies"
+						addLink="/dashboard/companies/create"
+						searchOn="/dashboard/companies"
+						searchedKeyword={keyword}
+						objects={companies}
+						searchParams={awtdSearchParams}
+						statusFilter=""
+					/>
+				</Suspense>
 			</div>
-		</>
+		</div>
 	);
 };
 

@@ -1,0 +1,21 @@
+import {
+	getAuthTokenOnServer,
+	getUserOnServer,
+} from "@/helpers/setTokenOnServer";
+import OnboardingLink from "@/components/nfabusiness/onboardinglink";
+import CreateRealEstateForm from "@/forms/dashboard/realestates/createrealestateform";
+
+const CreateRealEstate = async ({ params, searchParams }) => {
+	const token = await getAuthTokenOnServer();
+	const auth = await getUserOnServer();
+
+	!auth?.userStripeChargesEnabled && <OnboardingLink />;
+
+	return (
+		<div className="container-fluid px-0">
+			<CreateRealEstateForm token={token} auth={auth} />
+		</div>
+	);
+};
+
+export default CreateRealEstate;

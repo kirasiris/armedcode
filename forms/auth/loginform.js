@@ -3,8 +3,12 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { startAuthentication } from "@simplewebauthn/browser";
-import { setAuthTokenOnServer, setUserOnServer } from "@/helpers/fetchurl";
+import {
+	setAuthTokenOnServer,
+	setUserOnServer,
+} from "@/helpers/setTokenOnServer";
 import FormButtons from "@/components/global/formbuttons";
+import { broadcastAuthChange } from "@/components/global/authsync";
 import { isFailure, safeFetch } from "@/helpers/actionhelpers";
 import { safeReturnPage } from "@/helpers/returnpage";
 import {
@@ -191,6 +195,8 @@ const LoginForm = () => {
 			return;
 		}
 		if (info) toast.info(info);
+		// A tab left open on a signed out page should not stay that way
+		broadcastAuthChange("login");
 		const returnpage =
 			next ||
 			safeReturnPage(awtdSearchParams.get("returnpage"), `/auth/profile`);

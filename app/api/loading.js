@@ -2,7 +2,7 @@ import {
 	HeaderSkeleton,
 	LoadingStatus,
 	BlocksSkeleton,
-} from "@/components/global/skeletons";
+} from "@/components/global/publicskeletons";
 
 const Loading = () => {
 	return (

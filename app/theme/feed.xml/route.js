@@ -1,11 +1,11 @@
 import RSS from "rss";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 
 export async function GET() {
 	const allThemes = await fetchurl(
 		`/global/themes?limit=10&postType=theme&status=published`,
 		"GET",
-		"no-cache"
+		"no-cache",
 	);
 
 	const feedOptions = {
@@ -31,7 +31,7 @@ export async function GET() {
 			description: doc.excerpt,
 			author: doc.user.username,
 			date: doc.createdAt,
-		})
+		}),
 	);
 
 	return new Response(feed.xml({ indent: true }), {

@@ -53,19 +53,21 @@ const UpdateAbout = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<div className="card">
-									<div className="card-header">Edit&nbsp;About</div>
-									<div className="card-body">
-										<UpdateAboutForm auth={auth} profiles={profiles} />
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark">
+										<div className="card-header">Edit&nbsp;About</div>
+										<div className="card-body">
+											<UpdateAboutForm auth={auth} profiles={profiles} />
+										</div>
 									</div>
-								</div>
-							</Globalcontent>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

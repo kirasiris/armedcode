@@ -1,4 +1,4 @@
-import { fetchurl, getAuthTokenOnServer } from "@/helpers/fetchurl";
+import { fetchurl, getAuthTokenOnServer } from "@/helpers/setTokenOnServer";
 import List from "@/components/review/list";
 import ErrorPage from "@/layout/errorpage";
 import { buildMetadata } from "@/helpers/metadata";
@@ -41,7 +41,7 @@ const ReviewIndex = async ({ params, searchParams }) => {
 	const awtdSearchParams = await searchParams;
 	const page = awtdSearchParams.page || 1;
 	const limit = awtdSearchParams.limit || 10;
-	const sort = awtdSearchParams.sort || "-createdAt";
+	const sort = awtdSearchParams.sort || "-publishedAt";
 	const rating =
 		awtdSearchParams.rating !== undefined
 			? `&rating=${awtdSearchParams.rating}`

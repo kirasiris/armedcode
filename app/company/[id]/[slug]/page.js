@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Loading from "@/app/realestate/loading";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import Globalcontent from "@/layout/content";
 import ErrorPage from "@/layout/errorpage";
 import { buildMetadata } from "@/helpers/metadata";
@@ -79,13 +79,13 @@ const CompanyRead = async ({ params, searchParams }) => {
 
 	const company = await getCompany(`/${awtdParams.id}`);
 	const jobs = await getJobs(
-		`?resourceId=${company?.data?._id}&page=1&limit=10&sort=-createdAt`,
+		`?resourceId=${company?.data?._id}&page=1&limit=10&sort=-publishedAt`,
 	);
 	const realstates = await getRealEstates(
-		`?resourceId=${company?.data?._id}&page=1&limit=10&sort=-createdAt`,
+		`?resourceId=${company?.data?._id}&page=1&limit=10&sort=-publishedAt`,
 	);
 	const products = await getProducts(
-		`?resourceId=${company?.data?._id}&page=1&limit=10&sort=-createdAt`,
+		`?resourceId=${company?.data?._id}&page=1&limit=10&sort=-publishedAt`,
 	);
 
 	// Draft It

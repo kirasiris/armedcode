@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Loading from "@/app/blog/loading";
 import ParseHtml from "@/layout/parseHtml";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import Globalcontent from "@/layout/content";
 import ErrorPage from "@/layout/errorpage";
 import { buildMetadata } from "@/helpers/metadata";

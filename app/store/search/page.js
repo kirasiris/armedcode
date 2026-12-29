@@ -1,4 +1,4 @@
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import List from "@/components/store/list";
 import ErrorPage from "@/layout/errorpage";
 import Globalcontent from "@/layout/content";
@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }) {
 	const keyword = awtdSearchParams.keyword;
 	const page = awtdSearchParams.page || 1;
 	const limit = awtdSearchParams.limit || 10;
-	const sort = awtdSearchParams.sort || "-createdAt";
+	const sort = awtdSearchParams.sort || "-publishedAt";
 	const keywordQuery =
 		keyword !== "" && keyword !== undefined ? `&keyword=${keyword}` : "";
 	const categoryQuery =
@@ -66,7 +66,7 @@ const StoreSearchIndex = async ({ params, searchParams }) => {
 	const keyword = awtdSearchParams.keyword;
 	const page = awtdSearchParams.page || 1;
 	const limit = awtdSearchParams.limit || 10;
-	const sort = awtdSearchParams.sort || "-createdAt";
+	const sort = awtdSearchParams.sort || "-publishedAt";
 	const keywordQuery =
 		keyword !== "" && keyword !== undefined ? `&keyword=${keyword}` : "";
 	const categoryQuery =

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { deleteAuthTokenOnServer } from "@/helpers/fetchurl";
+import { deleteAuthTokenOnServer } from "@/helpers/setTokenOnServer";
+import { broadcastAuthChange } from "@/components/global/authsync";
 
 const DashboardMenu = ({ auth = {}, settings = {} }) => {
 	const pathname = usePathname();
@@ -20,7 +21,7 @@ const DashboardMenu = ({ auth = {}, settings = {} }) => {
 					style={{
 						width: 32,
 						height: 32,
-						backgroundImage: `url(${settings?.data?.favicon || `https://picsum.photos/32/32?blur`})`,
+						backgroundImage: `url(${settings?.data?.favicon?.location?.secure_location || `https://picsum.photos/32/32?blur`})`,
 						backgroundSize: "cover",
 						backgroundPosition: "center",
 					}}
@@ -92,6 +93,15 @@ const DashboardMenu = ({ auth = {}, settings = {} }) => {
 					</Link>
 					<Link
 						href={{
+							pathname: `/dashboard/sales`,
+							query: {},
+						}}
+						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/sales`)}`}
+					>
+						Sales
+					</Link>
+					<Link
+						href={{
 							pathname: `/dashboard/revenue`,
 							query: {},
 						}}
@@ -113,6 +123,15 @@ const DashboardMenu = ({ auth = {}, settings = {} }) => {
 						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/orders`)}`}
 					>
 						Orders
+					</Link>
+					<Link
+						href={{
+							pathname: `/dashboard/wishlist`,
+							query: {},
+						}}
+						className={`nav-link text-bg-secondary d-flex align-items-center gap-2 ${isActive(`/dashboard/wishlist`)}`}
+					>
+						Wishlist
 					</Link>
 					<Link
 						href={{
@@ -176,6 +195,9 @@ const DashboardMenu = ({ auth = {}, settings = {} }) => {
 					type="button"
 					className="nav-link text-bg-secondary d-flex align-items-center gap-2 text-danger"
 					onClick={async () => {
+						// Said before the call, because logging out ends in a redirect
+						// and nothing after the await would run
+						broadcastAuthChange("logout");
 						await deleteAuthTokenOnServer();
 					}}
 				>

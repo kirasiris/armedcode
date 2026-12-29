@@ -3,9 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Navbar from "react-bootstrap/Navbar";
-import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
-import { deleteAuthTokenOnServer } from "@/helpers/fetchurl";
+import { deleteAuthTokenOnServer } from "@/helpers/setTokenOnServer";
+import { broadcastAuthChange } from "@/components/global/authsync";
 import { useStoreCart } from "@/context/cartcontext";
 
 const Menu = ({
@@ -115,7 +115,6 @@ const Menu = ({
 						</li>
 					</Nav>
 					<Nav as="ul">
-						{/* The cart follows guests too, so it sits outside the auth check */}
 						<li className="nav-item">
 							<Link
 								href={{
@@ -147,41 +146,20 @@ const Menu = ({
 								<li className="nav-item">
 									<Link
 										href={{
-											pathname: `${canonical}/dashboard/orders`,
+											pathname: `${canonical}/auth/profile`,
 											query: {},
 										}}
-										className={`nav-link ${isActive(`${canonical}/dashboard/orders`)}`}
+										className={`nav-link ${isActive(`${canonical}/auth/profile`)}`}
 									>
-										Orders
+										Account
 									</Link>
 								</li>
-								<li className="nav-item">
-									<Link
-										href={{
-											pathname: `${canonical}/dashboard/leases`,
-											query: {},
-										}}
-										className={`nav-link ${isActive(`${canonical}/dashboard/leases`)}`}
-									>
-										Leases
-									</Link>
-								</li>
-								{/* <li className="nav-item">
-									<Link
-										href={{
-											pathname: `${canonical}/api`,
-											query: {},
-										}}
-										className={`nav-link ${isActive(`${canonical}/api`)}`}
-									>
-										API
-									</Link>
-								</li> */}
 								<li className="nav-item">
 									<button
 										type="button"
 										className="btn btn-link"
 										onClick={async () => {
+											broadcastAuthChange("logout");
 											await deleteAuthTokenOnServer();
 										}}
 									>

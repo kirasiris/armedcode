@@ -41,14 +41,12 @@ const DashboardLeasePage = async ({ params }) => {
 	const cards = await getMyPaymentMethods();
 
 	return (
-		<div className="p-3">
-			<LeaseDetail
-				lease={lease.data}
-				cards={cards?.data || []}
-				defaultPaymentMethodId={cards?.defaultPaymentMethodId || ""}
-				basePath="/dashboard/leases"
-			/>
-		</div>
+		<LeaseDetail
+			lease={lease.data}
+			cards={cards?.data || []}
+			defaultPaymentMethodId={cards?.defaultPaymentMethodId || ""}
+			basePath="/dashboard/leases"
+		/>
 	);
 };
 

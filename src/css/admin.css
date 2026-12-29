@@ -120,6 +120,26 @@ a.blog-relative-time-status__link {
 /* ---------------------------------------------------
   SIDEBAR FOR DASHBOARD LAYOUT
 ----------------------------------------------------- */
+.admin-header,
+.nfabusiness-header {
+	border-bottom: 1px solid #dee2e6;
+}
+
+.admin-sidebar {
+	min-width: 256px;
+	max-width: 256px;
+}
+.nfabusiness-sidebar {
+	min-width: 273px;
+	max-width: 273px;
+}
+
+.admin-sidebar,
+.admin-header,
+.nfabusiness-sidebar,
+.nfabusiness-header {
+	background-color: #f8f8f8;
+}
 
 /* ---------------------------------------------------
   DROPZONE
@@ -145,4 +165,36 @@ a.blog-relative-time-status__link {
 
 body.dark-mode .dropzone {
 	background-color: #212529;
+}
+
+/* ---------------------------------------------------
+  MULTIMEDIA MANAGER
+----------------------------------------------------- */
+.admin-multimedia-manager,
+.admin-multimedia-manager-audio-file,
+.admin-multimedia-manager-doc-file {
+	background-color: #f8f8f8;
+	border: 1px solid #dee2e6;
+}
+
+/* ---------------------------------------------------
+  CALENDAR
+----------------------------------------------------- */
+
+.day-blocked {
+	cursor: not-allowed;
+	background-image: repeating-linear-gradient(
+		45deg,
+		rgba(31, 36, 41, 0.07) 0,
+		rgba(31, 36, 41, 0.07) 1px,
+		transparent 1px,
+		transparent 7px
+	);
+}
+
+/* ---------------------------------------------------
+  FOOTER
+----------------------------------------------------- */
+footer {
+	margin-top: 0;
 }

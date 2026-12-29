@@ -52,9 +52,9 @@ const UpdateConfirmEmail = async ({ params, searchParams }) => {
 					}}
 				>
 					<div className="row">
-						<Globalcontent containerClasses="col-lg-12">
-							<div className="card">
-								<div className="card-header">Confirm Account</div>
+						<Globalcontent classList="col-lg-12">
+							<div className="card border border-1 my-border-color bg-black text-bg-dark">
+								<div className="card-header text-center">Confirm Account</div>
 								<div className="card-body">
 									<ConfirmEmailForm />
 								</div>

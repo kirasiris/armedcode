@@ -98,7 +98,7 @@ const UpdateBasicsForm = ({ auth = {} }) => {
 				id="workstatus"
 				name="workstatus"
 				defaultValue={auth?.data?.workstatus}
-				className="form-select mb-3"
+				className="form-select text-bg-dark mb-3"
 			>
 				<option value="nini">Nini</option>
 				<option value="student">Student</option>

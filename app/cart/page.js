@@ -1,4 +1,4 @@
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import List from "@/components/cart/list";
 import ErrorPage from "@/layout/errorpage";
 import { buildMetadata } from "@/helpers/metadata";

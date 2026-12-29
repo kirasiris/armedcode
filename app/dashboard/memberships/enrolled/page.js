@@ -1,13 +1,13 @@
 import { revalidatePath } from "next/cache";
-import { fetchurl, getUserOnServer } from "@/helpers/fetchurl";
+import { fetchurl, getUserOnServer } from "@/helpers/setTokenOnServer";
 import DashboardStatusesMenu from "@/components/dashboard/dashboardstatusesmenu";
-import List from "@/components/dashboard/memberships/list";
+import List from "@/components/nfabusiness/memberships/list";
 
 async function getUserMembershipsEnrolled(params) {
 	const res = await fetchurl(
 		`/extras/stripe/subscribers${params}&onModel=User`,
 		"GET",
-		"no-cache"
+		"no-cache",
 	);
 	return res;
 }
@@ -22,7 +22,7 @@ const DashboardMembershipsEnrolledIndex = async ({ params, searchParams }) => {
 	const auth = await getUserOnServer();
 
 	const memberships = await getUserMembershipsEnrolled(
-		`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`
+		`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 	);
 
 	const handleDelete = async (id) => {
@@ -30,7 +30,7 @@ const DashboardMembershipsEnrolledIndex = async ({ params, searchParams }) => {
 		// const rawFormData = {}
 		await fetchurl(`/subscribers/${id}/permanently`, "DELETE", "no-cache");
 		revalidatePath(
-			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`
+			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 		);
 	};
 
@@ -39,7 +39,7 @@ const DashboardMembershipsEnrolledIndex = async ({ params, searchParams }) => {
 		// const rawFormData = {}
 		await fetchurl(`/subscribers/deleteall/permanently`, "DELETE", "no-cache");
 		revalidatePath(
-			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`
+			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 		);
 	};
 

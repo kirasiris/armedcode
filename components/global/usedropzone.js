@@ -42,7 +42,6 @@ const UseDropzone = ({
 										setUploadPercentage(
 											Math.round((event.loaded * 100) / event.total),
 										);
-										setTimeout(() => setUploadPercentage(0), 10000);
 									}
 								});
 

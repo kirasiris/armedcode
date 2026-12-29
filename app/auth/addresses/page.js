@@ -115,66 +115,68 @@ const AddressesPage = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<div className="card">
-									<div className="card-header">
-										<div className="float-start">
-											<div className="d-flex align-items-center my-2">
-												Manage&nbsp;Addresses
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark">
+										<div className="card-header">
+											<div className="float-start">
+												<div className="d-flex align-items-center my-2">
+													Manage&nbsp;Addresses
+												</div>
+											</div>
+											<div className="float-end my-1">
+												<div className="btn-group">
+													<Link
+														href={{
+															pathname: `/auth/addresses/create`,
+															query: {},
+														}}
+														className="btn btn-primary btn-sm"
+													>
+														Add&nbsp;Address
+													</Link>
+													<DeleteAllModal
+														action={removeAllAddresses}
+														classList="btn-danger"
+														text="Delete&nbsp;all"
+														message="Every address on your account will be deleted permanently."
+														disabled={objects.length === 0}
+														allowForce={false}
+													/>
+												</div>
 											</div>
 										</div>
-										<div className="float-end my-1">
-											<div className="btn-group">
-												<Link
-													href={{
-														pathname: `/auth/addresses/create`,
-														query: {},
-													}}
-													className="btn btn-primary btn-sm"
-												>
-													Add&nbsp;Address
-												</Link>
-												<DeleteAllModal
-													action={removeAllAddresses}
-													classList="btn-danger"
-													text="Delete&nbsp;all"
-													message="Every address on your account will be deleted permanently."
-													disabled={objects.length === 0}
-													allowForce={false}
-												/>
-											</div>
+										<div className="card-body">
+											<label htmlFor="address" className="form-label">
+												Primary&nbsp;Address
+											</label>
+											<input
+												id="address"
+												name="address"
+												defaultValue={primaryAddress?.address || ""}
+												type="text"
+												className="form-control text-bg-dark mb-3"
+												disabled
+												placeholder={
+													objects.length === 0
+														? "You have no addresses yet"
+														: "None of your addresses is primary yet"
+												}
+											/>
+											<List
+												objects={objects}
+												handleIsPrimary={setPrimaryAddress}
+												handleRemoveAddress={removeAddress}
+											/>
 										</div>
 									</div>
-									<div className="card-body">
-										<label htmlFor="address" className="form-label">
-											Primary&nbsp;Address
-										</label>
-										<input
-											id="address"
-											name="address"
-											defaultValue={primaryAddress?.address || ""}
-											type="text"
-											className="form-control mb-3"
-											disabled
-											placeholder={
-												objects.length === 0
-													? "You have no addresses yet"
-													: "None of your addresses is primary yet"
-											}
-										/>
-										<List
-											objects={objects}
-											handleIsPrimary={setPrimaryAddress}
-											handleRemoveAddress={removeAddress}
-										/>
-									</div>
-								</div>
-							</Globalcontent>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

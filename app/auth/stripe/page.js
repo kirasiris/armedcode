@@ -44,83 +44,86 @@ const StripeSettings = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<div className="card">
-									<div className="card-header">
-										<div className="float-start">
-											<p className="m-1">Stripe&nbsp;Settings</p>
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark">
+										<div className="card-header">
+											<div className="float-start">
+												<p className="m-1">Stripe&nbsp;Settings</p>
+											</div>
+											<div className="float-end">
+												{(auth.data.stripe.stripeOnboardingLink === "" ||
+													auth.data.stripe.stripeOnboardingLink === undefined ||
+													auth.data.stripe.stripeOnboardingLink === null) && (
+													<RequestStripeOnboardingLinkForm
+														userId={auth.data._id}
+													/>
+												)}
+											</div>
 										</div>
-										<div className="float-end">
-											{(auth.data.stripe.stripeOnboardingLink === "" ||
-												auth.data.stripe.stripeOnboardingLink === undefined ||
-												auth.data.stripe.stripeOnboardingLink === null) && (
-												<RequestStripeOnboardingLinkForm
-													userId={auth.data._id}
-												/>
-											)}
-										</div>
+										<ul className="list-group list-group-flush">
+											{auth.data.stripe.stripeCustomerId !== "" &&
+												auth.data.stripe.stripeCustomerId !== undefined &&
+												auth.data.stripe.stripeCustomerId !== null && (
+													<li className="list-group-item text-bg-dark">
+														Customer&nbsp;ID:&nbsp;
+														<code>{auth.data.stripe.stripeCustomerId}</code>
+													</li>
+												)}
+											{auth.data.stripe.stripeAccountId !== "" &&
+												auth.data.stripe.stripeAccountId !== undefined &&
+												auth.data.stripe.stripeAccountId !== null && (
+													<li className="list-group-item text-bg-dark">
+														Account&nbsp;ID:&nbsp;
+														<code>{auth.data.stripe.stripeAccountId}</code>
+													</li>
+												)}
+											<li className="list-group-item text-bg-dark">
+												Charges&nbsp;Enabled:&nbsp;
+												<code>
+													{auth.data.stripe.stripeChargesEnabled.toString()}
+												</code>
+											</li>
+											{auth.data.stripe.stripeOnboardingLink !== "" &&
+												auth.data.stripe.stripeOnboardingLink !== undefined &&
+												auth.data.stripe.stripeOnboardingLink !== null && (
+													<li className="list-group-item text-bg-dark">
+														OnBoarding&nbsp;Link:&nbsp;
+														<code>{auth.data.stripe.stripeOnboardingLink}</code>
+													</li>
+												)}
+											{auth.data.stripe.latestStripeCheckoutLink !== "" &&
+												auth.data.stripe.latestStripeCheckoutLink !==
+													undefined &&
+												auth.data.stripe.latestStripeCheckoutLink !== null && (
+													<li className="list-group-item text-bg-dark">
+														Latest&nbsp;Checkout&nbsp;Link:&nbsp;
+														<code>
+															{auth.data.stripe.latestStripeCheckoutLink}
+														</code>
+													</li>
+												)}
+											<li className="list-group-item text-bg-dark">
+												<p className="m-0">
+													Update&nbsp;your&nbsp;Stripe&nbsp;account&nbsp;details&nbsp;or&nbsp;view&nbsp;your&nbsp;previous&nbsp;payouts.
+												</p>
+												<StripePayoutSettingsForm />
+												<p className="m-0">
+													You&nbsp;have&nbsp;to&nbsp;
+													<b className="text-bg-primary text-decoration-underline">
+														wait&nbsp;a&nbsp;few&nbsp;seconds&nbsp;after&nbsp;clicking&nbsp;the&nbsp;link&nbsp;above&nbsp;before&nbsp;being&nbsp;redirected.
+													</b>
+												</p>
+											</li>
+										</ul>
 									</div>
-									<ul className="list-group list-group-flush">
-										{auth.data.stripe.stripeCustomerId !== "" &&
-											auth.data.stripe.stripeCustomerId !== undefined &&
-											auth.data.stripe.stripeCustomerId !== null && (
-												<li className="list-group-item">
-													Customer&nbsp;ID:&nbsp;
-													<code>{auth.data.stripe.stripeCustomerId}</code>
-												</li>
-											)}
-										{auth.data.stripe.stripeAccountId !== "" &&
-											auth.data.stripe.stripeAccountId !== undefined &&
-											auth.data.stripe.stripeAccountId !== null && (
-												<li className="list-group-item">
-													Account&nbsp;ID:&nbsp;
-													<code>{auth.data.stripe.stripeAccountId}</code>
-												</li>
-											)}
-										<li className="list-group-item">
-											Charges&nbsp;Enabled:&nbsp;
-											<code>
-												{auth.data.stripe.stripeChargesEnabled.toString()}
-											</code>
-										</li>
-										{auth.data.stripe.stripeOnboardingLink !== "" &&
-											auth.data.stripe.stripeOnboardingLink !== undefined &&
-											auth.data.stripe.stripeOnboardingLink !== null && (
-												<li className="list-group-item">
-													OnBoarding&nbsp;Link:&nbsp;
-													<code>{auth.data.stripe.stripeOnboardingLink}</code>
-												</li>
-											)}
-										{auth.data.stripe.latestStripeCheckoutLink !== "" &&
-											auth.data.stripe.latestStripeCheckoutLink !== undefined &&
-											auth.data.stripe.latestStripeCheckoutLink !== null && (
-												<li className="list-group-item">
-													Latest&nbsp;Checkout&nbsp;Link:&nbsp;
-													<code>
-														{auth.data.stripe.latestStripeCheckoutLink}
-													</code>
-												</li>
-											)}
-										<li className="list-group-item">
-											<p className="m-0">
-												Update&nbsp;your&nbsp;Stripe&nbsp;account&nbsp;details&nbsp;or&nbsp;view&nbsp;your&nbsp;previous&nbsp;payouts.
-											</p>
-											<StripePayoutSettingsForm />
-											<p className="m-0">
-												You&nbsp;have&nbsp;to&nbsp;
-												<b className="text-bg-primary text-decoration-underline">
-													wait&nbsp;a&nbsp;few&nbsp;seconds&nbsp;after&nbsp;clicking&nbsp;the&nbsp;link&nbsp;above&nbsp;before&nbsp;being&nbsp;redirected.
-												</b>
-											</p>
-										</li>
-									</ul>
-								</div>
-							</Globalcontent>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

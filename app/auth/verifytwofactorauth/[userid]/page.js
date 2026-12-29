@@ -53,15 +53,15 @@ const VerifyTwoFactorAuthentication = async ({ params, searchParams }) => {
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
 					<div
-						className="container align-content-center container"
+						className="container align-content-center"
 						style={{
 							height: "100vh",
 						}}
 					>
 						<div className="row">
-							<Globalcontent containerClasses="col-lg-12">
-								<div className="card">
-									<div className="card-header">
+							<Globalcontent classList="col-lg-12">
+								<div className="card border border-1 my-border-color bg-black text-bg-dark">
+									<div className="card-header text-center">
 										Please&nbsp;enter&nbsp;the&nbsp;2FA&nbsp;token&nbsp;given&nbsp;to&nbsp;you&nbsp;by&nbsp;your&nbsp;Authenticator&nbsp;app
 									</div>
 									<div className="card-body">

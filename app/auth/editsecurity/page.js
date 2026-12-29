@@ -84,67 +84,69 @@ const UpdatePasswords = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<div className="card mb-3">
-									<div className="card-header">
-										<div className="float-start">
-											<div className="d-flex align-items-center my-2">
-												Manage&nbsp;Emails
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark mb-3">
+										<div className="card-header">
+											<div className="float-start">
+												<div className="d-flex align-items-center my-2">
+													Manage&nbsp;Emails
+												</div>
+											</div>
+											<div className="float-end my-1">
+												<div className="btn-group">
+													<Link
+														href={{
+															pathname: `/auth/editsecurity/emails/create`,
+															query: {},
+														}}
+														className="btn btn-primary btn-sm"
+													>
+														Add&nbsp;Email
+													</Link>
+												</div>
 											</div>
 										</div>
-										<div className="float-end my-1">
-											<div className="btn-group">
-												<Link
-													href={{
-														pathname: `/auth/editsecurity/emails/create`,
-														query: {},
-													}}
-													className="btn btn-primary btn-sm"
-												>
-													Add&nbsp;Email
-												</Link>
-											</div>
+										<div className="card-body">
+											<label htmlFor="email" className="form-label">
+												Primary&nbsp;Email
+											</label>
+											<input
+												id="email"
+												name="email"
+												defaultValue={auth?.data?.email}
+												type="email"
+												className="form-control text-bg-dark mb-3"
+												disabled
+												placeholder="john.doe@demo.com"
+											/>
+											<List
+												objects={auth?.data?.emails}
+												primaryEmail={auth?.data?.email}
+												handleIsPrimary={setPrimaryEmail}
+												handleRemoveEmail={removeEmail}
+											/>
 										</div>
 									</div>
-									<div className="card-body">
-										<label htmlFor="email" className="form-label">
-											Primary&nbsp;Email
-										</label>
-										<input
-											id="email"
-											name="email"
-											defaultValue={auth?.data?.email}
-											type="email"
-											className="form-control mb-3"
-											disabled
-											placeholder="john.doe@demo.com"
-										/>
-										<List
-											objects={auth?.data?.emails}
-											primaryEmail={auth?.data?.email}
-											handleIsPrimary={setPrimaryEmail}
-											handleRemoveEmail={removeEmail}
-										/>
+									<div className="card border border-1 my-border-color bg-black text-bg-dark mb-3">
+										<div className="card-header">Edit&nbsp;Password</div>
+										<div className="card-body">
+											<UpdatePasswordForm auth={auth} />
+										</div>
 									</div>
-								</div>
-								<div className="card mb-3">
-									<div className="card-header">Edit&nbsp;Password</div>
-									<div className="card-body">
-										<UpdatePasswordForm auth={auth} />
+									<div className="card border border-1 my-border-color bg-black text-bg-dark">
+										<div className="card-header">Enable&nbsp;Passkeys</div>
+										<div className="card-body">
+											<UpdatePasskeyForm auth={auth} />
+										</div>
 									</div>
-								</div>
-								<div className="card">
-									<div className="card-header">Enable&nbsp;Passkeys</div>
-									<div className="card-body">
-										<UpdatePasskeyForm auth={auth} />
-									</div>
-								</div>
-							</Globalcontent>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

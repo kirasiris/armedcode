@@ -1,5 +1,5 @@
 import UpdateForm from "@/forms/api/updateform";
-import { fetchurl, getAPITokenOnServer } from "@/helpers/fetchurl";
+import { fetchurl, getAPITokenOnServer } from "@/helpers/setTokenOnServer";
 import Header from "@/layout/api/header";
 import TabMenu from "@/layout/api/tabmenu";
 import ErrorPage from "@/layout/errorpage";

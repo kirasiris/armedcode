@@ -1,5 +1,5 @@
 "use server";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 
 /**
  * Storefront calls that work with or without an account.
@@ -83,6 +83,20 @@ export async function getMyOrder(id = "") {
 
 export async function cancelMyOrder(id = "") {
 	return fetchurl(`/protected/stripe/orders/${id}/cancel`, "PUT", "no-cache");
+}
+
+/**
+ * Sales: the other side of the same orders. These return only the lines this
+ * account listed, so an order shared with another seller arrives already cut
+ * down to its own half. `id` is the order's id, because a sale is a view of
+ * an order rather than a document of its own
+ */
+export async function getMySales(params = "") {
+	return fetchurl(`/protected/stripe/orders/sales${params}`, "GET", "no-cache");
+}
+
+export async function getMySale(id = "") {
+	return fetchurl(`/protected/stripe/orders/sales/${id}`, "GET", "no-cache");
 }
 
 /**

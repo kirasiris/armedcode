@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import {
 	LoadingStatus,
 	PublicReadPageSkeleton,
-} from "@/components/global/skeletons";
+} from "@/components/global/publicskeletons";
 
 const Loading = () => {
 	const [section, first] = (usePathname() || "").split("/").filter(Boolean);

@@ -4,7 +4,7 @@ import {
 	DashboardListPageSkeleton,
 	PublicListPageSkeleton,
 	PublicReadPageSkeleton,
-} from "@/components/global/skeletons";
+} from "@/components/global/publicskeletons";
 
 // useSearchParams() is deliberately not read here: this component is also used
 // as a <Suspense fallback>, which renders outside its own boundary.
@@ -15,8 +15,7 @@ const Loading = () => {
 	// their own layout rather than as a full page.
 	if (section !== "blog") return <DashboardListPageSkeleton count={5} />;
 
-	if (!first)
-		return <PublicListPageSkeleton variant="rows" label="articles" />;
+	if (!first) return <PublicListPageSkeleton variant="rows" label="articles" />;
 	return <PublicReadPageSkeleton label="article" />;
 };
 

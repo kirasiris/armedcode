@@ -2,7 +2,7 @@
 import { loadStripe } from "@stripe/stripe-js";
 import { useEffect, useState } from "react";
 import { redirect, useRouter } from "next/navigation";
-import { fetchurl, setAPITokenOnServer } from "@/helpers/fetchurl";
+import { fetchurl, setAPITokenOnServer } from "@/helpers/setTokenOnServer";
 import ParseHtml from "@/layout/parseHtml";
 
 const Single = ({ auth = {}, object = {} }) => {
@@ -17,7 +17,7 @@ const Single = ({ auth = {}, object = {} }) => {
 			const res = await fetchurl(
 				`/extras/stripe/tokens/${object._id}/generate`,
 				"GET",
-				"default"
+				"default",
 			);
 			if (res?.success) {
 				await setAPITokenOnServer(res.data);
@@ -29,10 +29,10 @@ const Single = ({ auth = {}, object = {} }) => {
 			const res = await fetchurl(
 				`/global/subscribers?user=${auth.data._id}&resourceId=${object._id}&onModel=Membership&isPaid=true&limit=1`,
 				"GET",
-				"no-cache"
+				"no-cache",
 			);
 
-			if (res.data[0].user._id === auth?.data?._id) {
+			if (res?.data?.[0]?.user?._id === auth?.data?._id) {
 				setEnrollmentVerification(res);
 				checkForToken();
 			}
@@ -51,7 +51,7 @@ const Single = ({ auth = {}, object = {} }) => {
 				onModel: "Membership",
 				isPaid: true,
 				website: process.env.NEXT_PUBLIC_WEBSITE_NAME, // THIS IS IMPORTANT FOR DB
-			}
+			},
 		);
 
 		// Reload entire page
@@ -64,7 +64,7 @@ const Single = ({ auth = {}, object = {} }) => {
 	};
 
 	const handlePaidEnrollment = async () => {
-		await fetchurl(
+		const res = await fetchurl(
 			`/extras/stripe/subscriptions/memberships/${object?._id}/payment`,
 			"POST",
 			"no-cache",
@@ -74,7 +74,7 @@ const Single = ({ auth = {}, object = {} }) => {
 				onModel: "Membership",
 				isPaid: false,
 				website: process.env.NEXT_PUBLIC_WEBSITE_NAME, // THIS IS IMPORTANT FOR DB
-			}
+			},
 		);
 
 		// Redirect to Stripe
@@ -86,7 +86,7 @@ const Single = ({ auth = {}, object = {} }) => {
 		await fetchurl(
 			`/extras/stripe/subscriptions/memberships/${object?._id}/cancel`,
 			"PUT",
-			"no-cache"
+			"no-cache",
 		);
 
 		// Reload page

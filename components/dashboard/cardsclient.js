@@ -19,31 +19,29 @@ const CardsClient = ({ initialCards = [], initialDefaultId = "" }) => {
 	const [count, setCount] = useState(initialCards.length);
 
 	return (
-		<section className="bg-black py-5 text-bg-dark">
-			<div className="container">
-				<div className="row">
-					<Globalcontent classList="col-lg-8">
-						<CardsOnFile
-							initialCards={initialCards}
-							initialDefaultId={initialDefaultId}
-							onCardsChange={(next) => setCount(next.length)}
-							manage
-						/>
-						<p className="text-secondary small mt-3 mb-0">
-							{count === 0
-								? "You have no cards saved. You only need one to rent a property; buying does not."
-								: "Rent is taken from the card each lease was set up with. Change it on the lease itself."}
-						</p>
-						<Link
-							href="/dashboard/leases"
-							className="btn btn-outline-light btn-sm text-uppercase mt-3"
-						>
-							Your leases
-						</Link>
-					</Globalcontent>
-				</div>
+		<div className="container-fluid px-0">
+			<div className="row">
+				<Globalcontent classList="col-lg-8">
+					<CardsOnFile
+						initialCards={initialCards}
+						initialDefaultId={initialDefaultId}
+						onCardsChange={(next) => setCount(next.length)}
+						manage
+					/>
+					<p className="small mt-3 mb-0">
+						{count === 0
+							? "You have no cards saved. You only need one to rent a property; buying does not."
+							: "Rent is taken from the card each lease was set up with. Change it on the lease itself."}
+					</p>
+					<Link
+						href="/dashboard/leases"
+						className="btn btn-dark btn-sm text-uppercase mt-3"
+					>
+						Your leases
+					</Link>
+				</Globalcontent>
 			</div>
-		</section>
+		</div>
 	);
 };
 

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { formatDateWithoutTime } from "befree-utilities";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import ParseHtml from "@/layout/parseHtml";
 import NotVisiblePage from "@/layout/notvisiblepage";
 import ErrorPage from "@/layout/errorpage";

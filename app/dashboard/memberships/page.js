@@ -1,13 +1,13 @@
 import { revalidatePath } from "next/cache";
-import { fetchurl, getUserOnServer } from "@/helpers/fetchurl";
+import { fetchurl, getUserOnServer } from "@/helpers/setTokenOnServer";
 import DashboardStatusesMenu from "@/components/dashboard/dashboardstatusesmenu";
-import List from "@/components/dashboard/memberships/list";
+import List from "@/components/nfabusiness/memberships/list";
 
 async function getMembershipsPublished(params) {
 	const res = await fetchurl(
 		`/extras/stripe/courses${params}`,
 		"GET",
-		"no-cache"
+		"no-cache",
 	);
 	return res;
 }
@@ -22,29 +22,33 @@ const DashboardMembershipsIndex = async ({ params, searchParams }) => {
 	const auth = await getUserOnServer();
 
 	const memberships = await getMembershipsPublished(
-		`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`
+		`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 	);
 
-	const activateIt = async (formData) => {
+	const activateIt = async (id) => {
 		"use server";
 		// const rawFormData = {}
 		await fetchurl(
 			`/extras/stripe/memberships/${id}/activateit`,
 			"PUT",
-			"no-cache"
+			"no-cache",
 		);
-		revalidatePath();
+		revalidatePath(
+			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
+		);
 	};
 
-	const disactivateIt = async (formData) => {
+	const disactivateIt = async (id) => {
 		"use server";
 		// const rawFormData = {}
 		await fetchurl(
 			`/extras/stripe/memberships/${id}/disactivateit`,
 			"PUT",
-			"no-cache"
+			"no-cache",
 		);
-		revalidatePath();
+		revalidatePath(
+			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
+		);
 	};
 
 	const handleDelete = async (id) => {
@@ -53,10 +57,10 @@ const DashboardMembershipsIndex = async ({ params, searchParams }) => {
 		await fetchurl(
 			`/extras/stripe/memberships/${id}/permanently`,
 			"DELETE",
-			"no-cache"
+			"no-cache",
 		);
 		revalidatePath(
-			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`
+			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 		);
 	};
 
@@ -65,7 +69,7 @@ const DashboardMembershipsIndex = async ({ params, searchParams }) => {
 		// const rawFormData = {}
 		await fetchurl(`/extras/stripe/memberships/deleteall`, "PUT", "no-cache");
 		revalidatePath(
-			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`
+			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 		);
 	};
 
@@ -75,10 +79,10 @@ const DashboardMembershipsIndex = async ({ params, searchParams }) => {
 		await fetchurl(
 			`/extras/stripe/memberships/deleteall/permanently`,
 			"DELETE",
-			"no-cache"
+			"no-cache",
 		);
 		revalidatePath(
-			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`
+			`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 		);
 	};
 

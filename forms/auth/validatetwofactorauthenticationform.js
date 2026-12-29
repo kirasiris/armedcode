@@ -2,8 +2,12 @@
 import { useRef, useState, useTransition } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { setAuthTokenOnServer, setUserOnServer } from "@/helpers/fetchurl";
+import {
+	setAuthTokenOnServer,
+	setUserOnServer,
+} from "@/helpers/setTokenOnServer";
 import FormButtons from "@/components/global/formbuttons";
+import { broadcastAuthChange } from "@/components/global/authsync";
 import { isFailure, safeFetch } from "@/helpers/actionhelpers";
 import {
 	actionMessage,
@@ -78,6 +82,8 @@ const ValidateTwoFactorAuthenticationForm = () => {
 			return;
 		}
 
+		// A tab left open on a signed out page should not stay that way
+		broadcastAuthChange("login");
 		startLeaving(() => router.push(`/auth/profile`));
 	};
 

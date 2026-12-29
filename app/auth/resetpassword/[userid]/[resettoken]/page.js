@@ -49,15 +49,15 @@ const ResetPassword = async ({ params, searchParams }) => {
 			</style>
 			{settings?.data?.maintenance === false ? (
 				<div
-					className="container align-content-center container"
+					className="container align-content-center"
 					style={{
 						height: "100vh",
 					}}
 				>
 					<div className="row">
-						<Globalcontent containerClasses="col-lg-12">
-							<div className="card">
-								<div className="card-header">Reset password</div>
+						<Globalcontent classList="col-lg-12">
+							<div className="card border border-1 my-border-color bg-black text-bg-dark">
+								<div className="card-header text-center">Reset password</div>
 								<div className="card-body">
 									<ResetPasswordForm />
 								</div>

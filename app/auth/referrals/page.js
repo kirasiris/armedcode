@@ -43,17 +43,19 @@ const ReferralsPage = async ({ params, searchParams }) => {
 		<>
 			{settings?.data?.maintenance === false ? (
 				<Suspense fallback={<Loading />}>
-					<div className="container my-4">
-						<div className="row">
-							<Sidebar />
-							<Globalcontent>
-								<List
-									auth={auth}
-									objects={auth?.data?.referralLinks?.referredUsers}
-								/>
-							</Globalcontent>
+					<section className="bg-black text-bg-dark py-5">
+						<div className="container">
+							<div className="row">
+								<Sidebar />
+								<Globalcontent>
+									<List
+										auth={auth}
+										objects={auth?.data?.referralLinks?.referredUsers}
+									/>
+								</Globalcontent>
+							</div>
 						</div>
-					</div>
+					</section>
 				</Suspense>
 			) : (
 				<ErrorPage />

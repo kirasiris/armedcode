@@ -1,7 +1,8 @@
-import { revalidatePath } from "next/cache";
-import { fetchurl, getUserOnServer } from "@/helpers/fetchurl";
+import { Suspense } from "react";
+import { fetchurl, getUserOnServer } from "@/helpers/setTokenOnServer";
 import DashboardStatusesMenu from "@/components/dashboard/dashboardstatusesmenu";
-import List from "@/components/dashboard/products/list";
+import List from "@/components/nfabusiness/products/list";
+import { ListSkeleton } from "@/components/nfabusiness/skeletons";
 
 async function getProducts(params) {
 	const res = await fetchurl(
@@ -9,7 +10,7 @@ async function getProducts(params) {
 		"GET",
 		"no-cache",
 	);
-	return res;
+	return res instanceof Error ? { status: "error", message: res.message } : res;
 }
 
 const DashboardProductsDraftIndex = async ({ params, searchParams }) => {
@@ -25,124 +26,44 @@ const DashboardProductsDraftIndex = async ({ params, searchParams }) => {
 		`?user=${auth?.userId}&page=${page}&limit=${limit}&sort=${sort}`,
 	);
 
-	const draftIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/products/${id}/draftit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/products/draft?page=${page}&limit=${limit}&sort=${sort}`,
-		);
-	};
-
-	const publishIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/products/${id}/publishit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/products/draft?page=${page}&limit=${limit}&sort=${sort}`,
-		);
-	};
-
-	const trashIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/products/${id}/trashit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/products/draft?page=${page}&limit=${limit}&sort=${sort}`,
-		);
-	};
-
-	const scheduleIt = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/products/${id}/scheduleit`,
-			"PUT",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/products/draft?page=${page}&limit=${limit}&sort=${sort}`,
-		);
-	};
-
-	const handleDelete = async (id) => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/products/${id}/permanently`,
-			"DELETE",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/products/draft?page=${page}&limit=${limit}&sort=${sort}`,
-		);
-	};
-
-	const handleTrashAll = async () => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(`/protected/stripe/products/deleteall`, "PUT", "no-cache");
-		revalidatePath(
-			`/dashboard/products/draft?page=${page}&limit=${limit}&sort=${sort}`,
-		);
-	};
-
-	const handleDeleteAll = async () => {
-		"use server";
-		// const rawFormData = {}
-		await fetchurl(
-			`/protected/stripe/products/deleteall/permanently`,
-			"DELETE",
-			"no-cache",
-		);
-		revalidatePath(
-			`/dashboard/products/draft?page=${page}&limit=${limit}&sort=${sort}`,
-		);
-	};
-
 	return (
-		<>
+		<div className="container-fluid px-0">
 			<DashboardStatusesMenu
 				allLink="/dashboard/products"
 				publishedLink="/dashboard/products/published"
 				draftLink="/dashboard/products/draft"
 				scheduledLink="/dashboard/products/scheduled"
 				trashedLink="/dashboard/products/trashed"
+				filledLink=""
 				categoriesLink=""
 				categoryType=""
+				pendingLink=""
+				fbiDeniedLink=""
+				acquiredLink=""
+				disposedLink=""
+				activatedLink=""
+				disactivatedLink=""
 			/>
 			<div className="card rounded-0">
-				<List
-					stripeChargesEnabled={auth?.userStripeChargesEnabled}
-					allLink="/dashboard/products"
-					pageText="Products"
-					addLink="/dashboard/products/create"
-					searchOn="/dashboard/products"
-					searchedKeyword=""
-					objects={products}
-					searchParams={awtdSearchParams}
-					handleDraft={draftIt}
-					handlePublish={publishIt}
-					handleTrash={trashIt}
-					handleSchedule={scheduleIt}
-					handleDelete={handleDelete}
-					handleTrashAllFunction={handleTrashAll}
-					handleDeleteAllFunction={handleDeleteAll}
-				/>
+				<Suspense
+					key={new URLSearchParams(awtdSearchParams).toString()}
+					fallback={<ListSkeleton section="products" rows={limit} />}
+				>
+					<List
+						stripeChargesEnabled={auth?.userStripeChargesEnabled}
+						allLink="/dashboard/products"
+						pageText="Products"
+						addLink="/dashboard/products/create"
+						searchOn="/dashboard/products"
+						searchedKeyword=""
+						objects={products}
+						searchParams={awtdSearchParams}
+						statusFilter="draft"
+						postType="product"
+					/>
+				</Suspense>
 			</div>
-		</>
+		</div>
 	);
 };
 

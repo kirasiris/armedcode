@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Loading from "@/app/job/loading";
 import ParseHtml from "@/layout/parseHtml";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import Globalcontent from "@/layout/content";
 import { buildMetadata } from "@/helpers/metadata";
 import Map from "@/components/global/map";

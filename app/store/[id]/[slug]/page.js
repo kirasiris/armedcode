@@ -3,17 +3,30 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { stripeCurrencyFormatter } from "befree-utilities";
 import Loading from "@/app/store/loading";
-import { fetchurl } from "@/helpers/fetchurl";
+import { fetchurl } from "@/helpers/setTokenOnServer";
 import Globalcontent from "@/layout/content";
 import { buildMetadata } from "@/helpers/metadata";
 import AddToCartButton from "@/components/store/addtocartbutton";
+import WishlistButton from "@/components/store/wishlistbutton";
 import ErrorPage from "@/layout/errorpage";
 import { getGlobalData } from "@/helpers/globalData";
+import { readWishlist } from "@/helpers/wishlistapi";
 
 async function getProduct(params) {
 	const res = await fetchurl(`/global/products${params}`, "GET", "no-cache");
 	if (!res.success) notFound();
 	return res;
+}
+
+// Only an account has a wishlist, so a guest never pays for the extra read
+async function isOnWishlist(productId, isOnline) {
+	if (!isOnline) return false;
+
+	const res = await readWishlist();
+
+	return (res?.data?.items || []).some(
+		(item) => `${item?.resourceId?._id || item?.resourceId}` === `${productId}`,
+	);
 }
 
 export async function generateMetadata({ params }) {
@@ -49,6 +62,9 @@ const StoreRead = async ({ params, searchParams }) => {
 	const { auth, settings } = await getGlobalData();
 
 	const product = await getProduct(`/${awtdParams.id}`);
+
+	const isOnline = auth?.data?.isOnline === true;
+	const saved = await isOnWishlist(product?.data?._id, isOnline);
 
 	// Draft It
 
@@ -118,6 +134,12 @@ const StoreRead = async ({ params, searchParams }) => {
 										</p>
 										{/* Guests buy here too, so no sign in gate */}
 										<AddToCartButton object={product?.data} />
+										<WishlistButton
+											object={product?.data}
+											isOnline={isOnline}
+											saved={saved}
+											returnPath={`/store/${product?.data?._id}/${product?.data?.slug}`}
+										/>
 										<h2>Specifications</h2>
 										{product?.data?.category === "weapons" && (
 											<ul>
